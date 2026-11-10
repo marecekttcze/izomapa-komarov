@@ -1,0 +1,100 @@
+{
+  "revision": "2026-11-06-batch2",
+  "geometry": [
+    "OpenStreetMap / Overture Maps 2026-10-21.0",
+    "Ortofoto ČÚZK, CC BY 4.0"
+  ],
+  "appearance": "Stylizované modely z veřejných fotografií vlastníků a autorů; komerční 3D mapové screenshoty sloužily pouze k určení míst.",
+  "scope": {
+    "building_records": 46,
+    "bridge_groups": 7,
+    "skipped": [
+      "Lužná 519 – na přání uživatele"
+    ]
+  },
+  "documented_dimensions": {
+    "Dorn": "49 m; 12 nadzemních podlaží",
+    "Vlněna I": "61 m; 16 nadzemních podlaží",
+    "Lávka Hněvkovského": "rozpětí 58,53 m; vzepětí oblouku 8,76 m; šířka mostovky 6,5 m"
+  },
+  "limitations": [
+    "Nedoložené výšky a detaily jsou přibližné.",
+    "Dornych je plánovaná podoba, nikoli dokončený stav. Investor uvádí dokončení 2027/2028.",
+    "Mapa používá jednotný styl, nejde o geodetické zaměření."
+  ],
+  "sources": [
+    {
+      "nazev": "ČÚZK – aktuální ortofoto (půdorysy a střechy)",
+      "url": "https://geoportal.cuzk.cz/",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "nazev": "OpenStreetMap – půdorysy a směry ulic",
+      "url": "https://www.openstreetmap.org/",
+      "licence": "ODbL"
+    },
+    {
+      "nazev": "BAM – GiTy a Internát India",
+      "url": "https://www.bam.brno.cz/"
+    },
+    {
+      "nazev": "A4 Ponávka – investor",
+      "url": "https://a4ponavka.eu/cs"
+    },
+    {
+      "nazev": "Domeq II, III – Studio Acht",
+      "url": "https://studioacht.cz/cs/portfolio_page/domeq-ii-iii"
+    },
+    {
+      "nazev": "Domeq I – Prefast",
+      "url": "https://www.prefast.cz/projekt/domeq/"
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://ctp.eu/cs/vlnena/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://dornych.cz/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://www.clarioncongresshotelbrno.com/cs/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://www.galerie-vankovka.cz/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://www.wannieck.cz/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://novostavby.com/property/palac-trnita/",
+      "batch2": true
+    },
+    {
+      "nazev": "Podklady druhé etapy – vlastník / autor",
+      "url": "https://pskgroup.eu/reference-detail/43/rekonstrukce-domova-mladeze-klasterskeho-brno",
+      "batch2": true
+    },
+    {
+      "nazev": "Lávka přes Svratku – článek projektantů",
+      "url": "https://www.earch.cz/technologie/clanek/lavka-pres-reku-svratku"
+    },
+    {
+      "nazev": "Historie Vaňkovky",
+      "url": "https://www.galerie-vankovka.cz/o-centru/historie-vankovky/"
+    },
+    {
+      "nazev": "Vlněna I – prezentace investora",
+      "url": "https://ctp.eu/files/2022/12/2022-Vlnena-Presentation-Building-I.pdf"
+    }
+  ]
+}

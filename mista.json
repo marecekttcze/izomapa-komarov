@@ -1,0 +1,298 @@
+[
+  {
+    "nazev": "Kostel svatého Jiljí",
+    "lat": 49.175862,
+    "lon": 16.624037,
+    "text": "Románskou loď dnešního kostela vybudovali benediktini koncem 12. století na místě starší kaple. Po roce 1200 k ní přistavěli západní tribunovou věž, vzácně dochovaný typ středověké stavby. Kostel byl součástí kláštera Porta Dei, tedy Brána Boží, který se rozkládal v prostoru dnešního parku a zahrad. Kolem roku 1350 nahradil původní apsidu gotický presbytář. Další barokní a novogotické úpravy vytvořily jeho dnešní podobu. Kostel patří k nejstarším dosud používaným stavbám Brna.",
+    "zdroje": [
+      {
+        "nazev": "Historie kostela – farnost",
+        "url": "https://www.farnost-komarov.cz/index.php/architektura-a-historie/19-kostel-sv-jilji-v-brne-komarove"
+      },
+      {
+        "nazev": "Památkový katalog NPÚ",
+        "url": "https://pamatkovykatalog.cz/kostel-sv-jilji-2902762"
+      }
+    ]
+  },
+  {
+    "nazev": "GiTy – bývalý Výzkumný ústav valivých ložisek",
+    "lon": 16.62218,
+    "lat": 49.17394,
+    "text": "Devítipodlažní deska je dominantou areálu, který navrhl Jan Dvořák. Projekt vznikal od roku 1969 a stavba pokračovala v dalších etapách do počátku osmdesátých let. Nízké laboratoře a provozní objekty propojují kryté chodby. Typické jsou průběžné okenní pásy, vystupující svislé části průčelí a původní tyrkysový keramický obklad.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "BAM – historie a architektura",
+        "url": "https://www.bam.brno.cz/objekt/d168-administrativni-budova-gity-drive-vyzkumny-ustav-valivych-lozisek"
+      }
+    ]
+  },
+  {
+    "nazev": "Koleje bratří Žůrků",
+    "lon": 16.62966,
+    "lat": 49.17384,
+    "text": "Výškové koleje Masarykovy univerzity v Komárově. Dvojice výrazných ubytovacích bloků stojí poblíž nižších kolejí Sladkého, někdejšího Internátu India. Jde o dvě odlišné stavby.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "Masarykova univerzita",
+        "url": "https://www.muni.cz/o-univerzite/fakulty-a-pracoviste/sprava-koleji-a-menz/813610-koleje-bri-zurku/o-pracovisti"
+      }
+    ]
+  },
+  {
+    "nazev": "Bývalý Internát India – koleje Sladkého",
+    "lon": 16.62865,
+    "lat": 49.17312,
+    "text": "Jan Dvořák navrhl v letech 1960–1962 ubytovnu pro zahraniční odborníky, dnes využívanou jako vysokoškolské koleje. Lůžkové křídlo charakterizují vodorovné pásy zapuštěných oken a výrazných parapetů. K němu přiléhá kolmé provozní křídlo. Budova na Sladkého ulici je samostatná vůči sousedním výškovým kolejím bratří Žůrků.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "BAM – Internát India",
+        "url": "https://www.bam.brno.cz/objekt/d169-vysokoskolske-koleje-masarykovy-univerzity-drive-internat-india"
+      }
+    ]
+  },
+  {
+    "nazev": "Saunička",
+    "lon": 16.6299785,
+    "lat": 49.1736536,
+    "text": "Akademický klub za kolejemi. Místní tip od autora mapy: „výborné Starobahno“.",
+    "urban": true
+  },
+  {
+    "nazev": "Sluníčko – SVČ Helceletka",
+    "lon": 16.6264055,
+    "lat": 49.1772282,
+    "text": "Pobočka střediska volného času Helceletka v Komárově nabízí dětem kroužky, tvoření a další zájmové aktivity. Sídlí na adrese Tuháčkova 39 v sousedství základní školy.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "Sluníčko – informace o pobočce",
+        "url": "https://helceletka.cz/slunicko/slunicko-pobocka/"
+      }
+    ]
+  },
+  {
+    "nazev": "Základní škola Tuháčkova",
+    "lon": 16.62445,
+    "lat": 49.17757,
+    "text": "Základní škola Brno, Tuháčkova 25. Areál zahrnuje hlavní školní budovu, navazující učebny, tělocvičnu a venkovní sportoviště. Sousední Sluníčko je samostatná pobočka SVČ Helceletka.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "ZŠ Tuháčkova – oficiální web",
+        "url": "https://zstuhackova.edupage.org/"
+      }
+    ]
+  },
+  {
+    "nazev": "A4 Ponávka",
+    "lon": 16.62525,
+    "lat": 49.1837,
+    "text": "Nová víceúčelová budova v areálu Ponávka propojuje kanceláře, ubytování a služby. Její výrazný objem tvoří několik propojených částí s prosklenými fasádami a vyvýšeným spojovacím křídlem. Investor uvádí jedenáct nadzemních podlaží.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "A4 Ponávka – investor",
+        "url": "https://a4ponavka.eu/cs/kancelare"
+      }
+    ]
+  },
+  {
+    "nazev": "Domeq I",
+    "lon": 16.623253,
+    "lat": 49.184526,
+    "text": "První budova Domeq byla dokončena v roce 2017. Čtyřicetimetrový objekt má dvanáct nadzemních podlaží a nižší navazující křídlo. Vzhled určují teplé odstíny obkladu, pravidelná okna a vnější ocelová schodiště a balkony.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "Architektura a realizace",
+        "url": "https://www.prefast.cz/projekt/domeq/"
+      }
+    ]
+  },
+  {
+    "nazev": "Domeq II",
+    "lon": 16.622823,
+    "lat": 49.185339,
+    "text": "Domeq II a III navazují na první etapu bydlení v areálu Ponávka. Studio Acht pracuje se světlými betonovými hmotami, výraznými červenými rámy a zapuštěnými venkovními prostory. Obě budovy byly dokončeny v roce 2022.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "Architektura a realizace",
+        "url": "https://studioacht.cz/cs/portfolio_page/domeq-ii-iii"
+      }
+    ]
+  },
+  {
+    "nazev": "Domeq III",
+    "lon": 16.622501,
+    "lat": 49.185625,
+    "text": "Sesterská budova Domequ II v severní části areálu Ponávka. Třináctipodlažní dům kombinuje světlou fasádu, červené rámy oken a balkonové moduly. Projekt připravilo Studio Acht.",
+    "urban": true,
+    "zdroje": [
+      {
+        "nazev": "Architektura a realizace",
+        "url": "https://studioacht.cz/cs/portfolio_page/domeq-ii-iii"
+      }
+    ]
+  },
+  {
+    "nazev": "Bývalý vysílač RKS Brno-Komárov",
+    "lon": 16.638603249848888,
+    "lat": 49.166878849999996,
+    "text": "Na Ráječku vzniklo v letech 1922–1924 radiokomunikační středisko. Pokusné rozhlasové vysílání začalo 10. května 1924 a pravidelný brněnský program v březnu 1925. Provoz zde skončil v roce 2004; poslední anténní stožár byl odstraněn v lednu 2013. Dochovaná provozní budova připomíná počátky brněnského rozhlasu. Sousední skleníky jsou samostatný provoz.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://cs.wikipedia.org/wiki/RKS_Brno-Kom%C3%A1rov"
+      }
+    ]
+  },
+  {
+    "nazev": "Domov mládeže Klášterského",
+    "lon": 16.62040049387292,
+    "lat": 49.17723695,
+    "text": "Výškový ubytovací objekt na Klášterského 620/4. Při rekonstrukci vnějšího pláště byly zatepleny fasády a střecha, vyměněna okna a opraveny balkony a lodžie. Model zachycuje barevné členění průčelí a střešní nástavbu.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://pskgroup.eu/reference-detail/43/rekonstrukce-domova-mladeze-klasterskeho-brno"
+      }
+    ]
+  },
+  {
+    "nazev": "Mateřská škola Klášterského",
+    "lon": 16.619948653074864,
+    "lat": 49.176474,
+    "text": "Mateřská škola Brno, Klášterského 14, sídlí v členitém objektu se zahradou. Číslo popisné je 100; budova navazuje i na Roháčkovu ulici.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://www.ped.muni.cz/o-nas/fakultni-skoly/ms-brno-klasterskeho-14"
+      }
+    ]
+  },
+  {
+    "nazev": "Autobusové nádraží Zvonařka",
+    "lon": 16.616642330750373,
+    "lat": 49.1858108,
+    "text": "Nádraží zahájilo provoz v roce 1978; zastřešení s parkovací plochou bylo dokončeno v roce 1988. Rekonstrukce z let 2017–2021 podle návrhu CHYBIK + KRISTOF obnovila otevřenou ocelovou konstrukci, doplnila odbavovací budovu a zpřístupnila horní parkoviště výtahem.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://www.k4.cz/projects/modernizace-uan-zvonarka"
+      }
+    ]
+  },
+  {
+    "nazev": "Palác Trnitá",
+    "lon": 16.61415977223306,
+    "lat": 49.186476299999995,
+    "text": "Víceúčelový soubor investora MS-INVEST kombinuje bydlení, kanceláře, obchody a podzemní parkování. Architektonické řešení připravila kancelář Pelčák a partner. Projekt uvádí 190 bytových jednotek a kolaudaci v roce 2022. Nová křídla vymezují vnitroblok a navazují na historickou nárožní budovu.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://novostavby.com/property/palac-trnita/"
+      }
+    ]
+  },
+  {
+    "nazev": "Galerie Vaňkovka",
+    "lon": 16.614735892170824,
+    "lat": 49.18783365,
+    "text": "Obchodní galerie vznikla proměnou bývalého továrního areálu Vaňkovka a otevřela v roce 2005. Industriální minulost připomínají cihlové fasády a sousední historické haly. Středem obchodní části prochází prosklená pasáž, nad ní jsou světlíky a na částech střechy parkování.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://www.galerie-vankovka.cz/"
+      }
+    ]
+  },
+  {
+    "nazev": "Wannieck Gallery",
+    "lon": 16.61618214998997,
+    "lat": 49.18720315,
+    "text": "Historická průmyslová hala v areálu Vaňkovky připomíná slévárenský podnik Friedricha Wanniecka. V roce 2006 byla otevřena jako galerie; dnes slouží také kulturním a společenským akcím. Pro stavbu jsou typické režné cihlové fasády, vysoká oblouková okna a opakované střešní světlíky.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://www.wannieck.cz/"
+      }
+    ]
+  },
+  {
+    "nazev": "Dorn",
+    "lon": 16.617293370338864,
+    "lat": 49.18746015,
+    "text": "Administrativní budova na rohu Dornychu a Plotní vznikla v letech 2014–2016 podle návrhu Tomáše Rusína a Ivana Wahly. Výšková část má 12 podlaží a dosahuje 49 metrů. Červený keramický obklad a průběžné vodorovné pásy oken odlišují věž od nižšího navazujícího křídla.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://cs.wikipedia.org/wiki/Dorn_Brno"
+      }
+    ]
+  },
+  {
+    "nazev": "Clarion Congress Hotel Brno",
+    "lon": 16.615309266543537,
+    "lat": 49.190563350000005,
+    "text": "Kongresový hotel u hlavního nádraží nabízí přes dvě stě pokojů a konferenční zázemí až pro 1 300 účastníků. Jeho hmotu tvoří světlá nižší podlaží se zaobleným nárožím a tmavá ustupující horní část kolem vnitřního dvora. Sedm nadzemních podlaží vychází z OSM; dílčí výšky modelu jsou přibližné.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://www.clarioncongresshotelbrno.com/cs/"
+      }
+    ]
+  },
+  {
+    "nazev": "Vlněna – kancelářský areál",
+    "lon": 16.617415866375946,
+    "lat": 49.18959555,
+    "text": "CTP proměňuje areál někdejší textilní továrny v kancelářskou čtvrť s obchody, službami a veřejnými prostranstvími. Různě vysoké objemy kombinují sklo, kov a cihlové obklady; dochovaný Bochnerův palác připomíná industriální historii místa. Model rozlišuje jednotlivá křídla místo jednotné vysoké hmoty.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://ctp.eu/cs/vlnena/"
+      }
+    ]
+  },
+  {
+    "nazev": "Vlněna – budova I",
+    "lon": 16.61719661842468,
+    "lat": 49.18841825,
+    "text": "Prosklená kancelářská dominanta měří přibližně 61 metrů a má 16 nadzemních podlaží. Horní část vystupuje na konzole nad nižší podnoží. Investor uvádí inteligentní řízení osvětlení a kvality vzduchu a důraz na energetickou úspornost.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://ctp.eu/cs/vlnena/"
+      }
+    ]
+  },
+  {
+    "nazev": "Dornych – plánovaná podoba",
+    "lon": 16.61303674297559,
+    "lat": 49.189361160000004,
+    "text": "PLÁNOVANÝ PROJEKT, nikoli dokončený stav. Nový Dornych od Crestylu nahradí obchodní dům Prior. Návrh studia MTDI kombinuje obchody, kanceláře, bydlení a hotel kolem veřejně přístupné plazy s polootevřeným zastřešením inspirovaným gotickými klenbami. Developer uvádí otevření v letech 2027/2028. Hmoty a dílčí výšky v mapě jsou přibližnou interpretací zveřejněného návrhu.",
+    "batch2": true,
+    "zdroje": [
+      {
+        "nazev": "Podklady a další informace",
+        "url": "https://dornych.cz/"
+      }
+    ]
+  }
+]

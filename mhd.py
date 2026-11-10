@@ -19,6 +19,10 @@ if '--stahnout' in sys.argv or not os.path.exists(Z) or time.time() - os.path.ge
     subprocess.run(['curl', '-sL', '-m', '120', '-o', Z + '.tmp', URL], check=True)
     zipfile.ZipFile(Z + '.tmp').testzip(); os.replace(Z + '.tmp', Z)
 zf = zipfile.ZipFile(Z)
+if 'shapes.txt' not in zf.namelist():
+    import runpy
+    runpy.run_path('nastroje/mhd_osm.py', run_name='__main__')
+    sys.exit()
 T = lambda n: list(csv.DictReader(io.TextIOWrapper(zf.open(n + '.txt'), encoding='utf-8-sig')))
 sec = lambda t: (lambda h, m, s: h * 3600 + m * 60 + s)(*map(int, t.split(':')))
 

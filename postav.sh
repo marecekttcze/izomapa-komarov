@@ -11,7 +11,10 @@ dir() { if [ "$1" = "0,0" ]; then echo data; else echo data_c$(echo $1 | tr ',' 
 
 if [ "$1" != render ]; then
   python fetch_data.py --vse                                  # Overture (OSM) + terén, místa, části obce
-  [ -f assets/dmp_vysky.json ] || { python dmp_fetch.py && python dmp_vysky.py; }          # výšky budov z laseru ČÚZK
+  if [ ! -f assets/dmp_vysky.json ]; then
+    python dmp_fetch.py
+    python dmp_vysky.py
+  fi                                                        # výšky budov z laseru ČÚZK
   [ -f build/les_maska.png ] || python nastroje/les.py                                     # les podle ortofota
   [ -f assets/zabaged.json ] || { python nastroje/zabaged.py && python nastroje/pole.py; } # pole a louky
 fi

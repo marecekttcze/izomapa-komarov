@@ -321,6 +321,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   <button class="px-btn close" id="helpClose" type="button" aria-label="Zavřít">×</button>
   <h2 id="helpTitle">O mapě</h2>
   <p>{{POPIS}}</p>
+  <p>MHD ukazuje plánovaný provoz podle jízdních řádů, bez aktuálních zpoždění. Některé úseky tras nejsou z dostupných podkladů propojené a nezobrazují se.</p>
   <h3>Ovládání</h3>
   <ul>
     <li><b>Posun a přiblížení:</b> tažení myší nebo prstem, kolečko nebo dva prsty. Dvojklik přiblíží.</li>
@@ -341,11 +342,16 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   <button class="px-btn" type="button" id="mShare" aria-label="Sdílet tento pohled"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/><path d="M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script src="vendor/openseadragon.min.js"></script>
 <script>
 (async () => {
 
-  const [TILES, OV] = await Promise.all([fetch('tiles.json').then((r) => r.json()), fetch('overlay.json').then((r) => r.json())]);
+  const [TILES, OV] = await Promise.all([fetch('tiles.json', { cache: 'no-store' }).then((r) => r.json()), fetch('overlay.json', { cache: 'no-store' }).then((r) => r.json())]);
+  if (TILES.label) {
+    const release = document.createElement('small'); release.textContent = TILES.label;
+    release.style.cssText = 'display:block;margin-top:6px;color:#b8cf8b';
+    document.getElementById('sub').appendChild(release);
+  }
   // real wind for chimney smoke; the map camera looks from the south-west, so east is right and up, north is left and up
   let realWind = null;
   const loadWind = () => fetch(`https://api.open-meteo.com/v1/forecast?latitude=${OV.cam.lat0}&longitude=${OV.cam.lon0}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`)
@@ -390,10 +396,19 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   });
   // verze dlaždic v adrese: dlaždice se cachují na rok, nové nasazení změní verzi (tiles.json se ověřuje vždy)
   const VER = TILES.ver ? `?v=${TILES.ver}` : '';
-  viewer.world.addHandler('add-item', (e) => { if (e.item.source && e.item.source.tilesUrl !== undefined) e.item.source.queryParams = VER; });
   const solid = (r, g, b) => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, 0, 2, 2); return c.toDataURL(); };
   let warmItem = null, darkItem = null, ready = false;
-  const add = (opts) => new Promise((res) => viewer.addTiledImage({ ...opts, success: (e) => res(e.item), error: () => res(null) }));
+  const versionedSource = (description) => {
+    // Verzi přiřadit PŘED addTiledImage: událost add-item už přichází po prvních požadavcích.
+    const im = description && description.Image;
+    if (im) {
+      const source = new OpenSeadragon.DziTileSource({ width: +im.Size.Width, height: +im.Size.Height,
+        tileSize: +im.TileSize, tileOverlap: +im.Overlap || 0, tilesUrl: im.Url, fileFormat: im.Format });
+      source.queryParams = VER; return source;
+    }
+    return description;
+  };
+  const add = (opts) => new Promise((res) => viewer.addTiledImage({ ...opts, tileSource: versionedSource(opts.tileSource), success: (e) => res(e.item), error: () => res(null) }));
   const layerOpacity = (l) => (shown(l.key) ? 1 : 0);
   // náhled celé mapy (jeden obrázek ~0,5 MB): ukáže se hned, detailní dlaždice čtverců se doplní pod ním souběžně
   let previewItem = null, previewGen = 0;
@@ -502,7 +517,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     // zůstala díra a byl by vidět řez zeminou vzdálenějšího. Nejvýš dvě vrstvy na čtverec.
     LAYERS.forEach((l) => {
       const gen = l.gen = (l.gen || 0) + 1;
-      viewer.addTiledImage({ tileSource: l.src(s), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l), success: (e) => {
+      viewer.addTiledImage({ tileSource: versionedSource(l.src(s)), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l), success: (e) => {
         if (gen !== l.gen) { viewer.world.removeItem(e.item); return; }        // mezitím přepnuto jinam: pozdní vrstva pryč
         if (l.day && l.day !== l.base) viewer.world.removeItem(l.day);        // nedonačtená mezivrstva (podklad zůstává)
         l.day = e.item; reorder();                                           // hned na správné místo, ne navrch všeho
@@ -602,7 +617,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   const onChunk = [];
   function loadChunk(k) {
     if (CH[k]) return CH[k].ready;
-    CH[k] = { ready: fetch(`overlay/${k}.json`).then((r) => r.json()).then((d) => {
+    CH[k] = { ready: fetch(`overlay/${k}.json${VER}`).then((r) => r.json()).then((d) => {
       Object.assign(CH[k], d);
       for (const b of d.buildings) b.k = k;
       addBuildings(d.buildings);
@@ -637,13 +652,20 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 
   // ---------- karta ----------
   const ROOF = { flat: 'plochá', gabled: 'sedlová', hipped: 'valbová', pyramidal: 'stanová' };
-  function showCard({ title, text, rows, lon, lat, k }) {
+  function showCard({ title, text, rows, lon, lat, k, sources = [] }) {
     $('cardTitle').textContent = title;
     if (k && !(LAYERS.find((l) => l.key === k) || {}).status?.startsWith('hotovo')) { const t = document.createElement('span'); t.className = 'wip-tag'; t.textContent = 'Rozpracováno'; $('cardTitle').append(' ', t); }
     $('cardText').hidden = !text; $('cardText').textContent = text || '';
     const dl = $('cardDl'); dl.replaceChildren();
     for (const [k, v] of rows) { if (v === undefined || v === null || v === '') continue; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); }
     const links = $('cardLinks'); links.replaceChildren();
+    for (const source of sources) {
+      let url; try { url = new URL(source.url); } catch { continue; }
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+      const link = document.createElement('a'); link.href = url.href;
+      link.target = '_blank'; link.rel = 'noopener'; link.textContent = source.nazev || 'Zdroj příběhu';
+      links.append(link);
+    }
     const a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener';
     a.href = `https://mapy.cz/zakladni?x=${lon.toFixed(6)}&y=${lat.toFixed(6)}&z=19&source=coor&id=${lon.toFixed(6)}%2C${lat.toFixed(6)}`;
     a.textContent = 'Ukázat ve skutečnosti (Mapy.cz)';
@@ -690,7 +712,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     const nm = pl ? pl.name : b.name;
     const story = (pl && pl.text) || b.text || (nm && placeByName[nm] ? placeByName[nm].text : null);
     const title = nm || b.cls[0].toUpperCase() + b.cls.slice(1);
-    showCard({ title, text: story, lon: b.lon, lat: b.lat, k: b.k, rows: [
+    showCard({ title, text: story, sources: (pl || placeByName[nm])?.sources || [], lon: b.lon, lat: b.lat, k: b.k, rows: [
       ['Adresa', (b.addr || []).join(', ')], ['Typ', nm ? b.cls : null],
     ] });
     setReport(b.oid ? 'b:' + b.oid : b.id, [title, (b.addr || [])[0]].filter(Boolean).join(', '), b.lon, b.lat);
@@ -701,7 +723,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     // místo bez budovy (náměstí, hřbitov, přehrada): klik do 40 m od jeho špendlíku (1 px = 0,2 m)
     let pl = null, bd = 200;
     for (const p of OV.places) { if (!shown(p.k)) continue; const d = Math.hypot(ix - p.xy[0], iy - p.xy[1]); if (d < bd) { pl = p; bd = d; } }
-    if (pl) { showCard({ title: pl.name, text: pl.text, lon: pl.lon, lat: pl.lat, k: pl.k, rows: [] }); return; }
+    if (pl) { showCard({ title: pl.name, text: pl.text, sources: pl.sources, lon: pl.lon, lat: pl.lat, k: pl.k, rows: [] }); return; }
     showCard({ title: 'Vybrané místo', rows: [], lon, lat });
   }
   const closeCard = () => { $('card').hidden = true; state.sel = null; };
@@ -746,18 +768,18 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     for (const p of placesAbc) {
       if (!shown(p.k)) continue;
       const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name;
-      b.addEventListener('click', () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); });
+      b.addEventListener('click', () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); });
       li.appendChild(b); placesUl.appendChild(li);
     }
   };
   renderPlaces();
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const index = [];
-  for (const p of OV.places) index.push({ label: p.name, kind: 'místo', k: p.k, n: norm(p.name), go: () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); } });
+  for (const p of OV.places) index.push({ label: p.name, kind: 'místo', k: p.k, n: norm(p.name), go: () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); } });
   for (const s of OV.streets) index.push({ label: s.name, kind: 'ulice', k: s.k, n: norm(s.name), go: () => goTo(s.xy[0], s.xy[1], 0.9) });
   // adresy celé mapy jsou ve zvláštním souboru, načtou se při prvním psaní do hledání
   let addrLoad = null;
-  const loadAddr = () => addrLoad || (addrLoad = fetch('search.json').then((r) => r.json()).then((A) => {
+  const loadAddr = () => addrLoad || (addrLoad = fetch('search.json' + VER).then((r) => r.json()).then((A) => {
     for (const [a, k, cx, cy, i, kind] of A) index.push({ label: a, kind: kind || 'adresa', k, n: norm(a), go: () => { goTo(cx, cy, 2); loadChunk(k).then((c) => c && showBuilding(c.buildings[i])); } });
   }).catch(() => {}));
   $('q').addEventListener('focus', loadAddr);

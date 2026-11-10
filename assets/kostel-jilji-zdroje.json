@@ -1,0 +1,54 @@
+{
+  "nazev": "Kostel svatého Jiljí",
+  "overeno": "2026-11-05",
+  "historie": [
+    {
+      "nazev": "Historie kostela – farnost",
+      "url": "https://www.farnost-komarov.cz/index.php/architektura-a-historie/19-kostel-sv-jilji-v-brne-komarove"
+    },
+    {
+      "nazev": "Památkový katalog NPÚ",
+      "url": "https://pamatkovykatalog.cz/kostel-sv-jilji-2902762"
+    }
+  ],
+  "model_podklady": [
+    "OpenStreetMap / Overture, release 2026-10-21.0",
+    "Ortofoto ČÚZK, CC BY 4.0",
+    "DMP 1G ČÚZK, CC BY 4.0"
+  ],
+  "fotografie": [
+    {
+      "titul": "File:Brno, kostel sv. Jiljí.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Brno,_kostel_sv._Jilj%C3%AD.jpg",
+      "autor": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Palickap&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Palickap (page does not exist)\">Palickap</a>",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "titul": "File:Brno-jih, kostel svatého Jiljí, přední vchod.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Brno-jih,_kostel_svat%C3%A9ho_Jilj%C3%AD,_p%C5%99edn%C3%AD_vchod.JPG",
+      "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Podzemnik\" title=\"User:Podzemnik\">Michal Klajban</a>",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "titul": "File:Brno-jih, kostel svatého Jiljí (zadní vchod 2).JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Brno-jih,_kostel_svat%C3%A9ho_Jilj%C3%AD_(zadn%C3%AD_vchod_2).JPG",
+      "autor": "<a href=\"//commons.wikimedia.org/wiki/User:Podzemnik\" title=\"User:Podzemnik\">Michal Klajban</a>",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "titul": "File:Komárov, kostel svatého Jiljí.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kom%C3%A1rov,_kostel_svat%C3%A9ho_Jilj%C3%AD.jpg",
+      "autor": "<a href=\"https://cs.wikipedia.org/wiki/User:Dezidor\" class=\"extiw\" title=\"cs:User:Dezidor\">Dezidor</a>",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0"
+    }
+  ],
+  "poznamky": [
+    "Přiložené komerční 3D mapy sloužily pouze k orientaci; geometrie není obkreslena z jejich screenshotů.",
+    "Rok vysvěcení starší kaple 1130 nebyl doložen, proto není v příběhu uveden.",
+    "Výška zvonice a detaily báně jsou přibližné podle fotografií; jde o stylizaci pro mapu."
+  ]
+}

@@ -126,6 +126,15 @@ function pushBox(B, frame, s0, s1, t0, t1, y0, y1, col, aw, colTop) {
 const tv = (x, y, z) => [x, z, -y];   // (východ, sever, výška) -> three
 const frameAt = (x, y, z, ang) => (s, t, h) => tv(x + Math.cos(ang) * s - Math.sin(ang) * t, y + Math.sin(ang) * s + Math.cos(ang) * t, z + h);
 const C255 = (rgb) => rgb.map((v) => v / 255);
+// Structural steel / concrete member between two points in native scene coordinates.
+function beam(B, a, b, w, col) {
+  const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize();
+  const ref=Math.abs(d.y)>.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0);
+  const u=d.clone().cross(ref).normalize().multiplyScalar(w/2),v=d.clone().cross(u).normalize().multiplyScalar(w/2);
+  const ps=[];
+  for(const p of [a,b])for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]])ps.push(new THREE.Vector3(...p).addScaledVector(u,s).addScaledVector(v,t).toArray());
+  for(const [i,j,k,l] of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7],[3,2,1,0]])pushQuad(B,ps[i],ps[j],ps[k],ps[l],col,[0,1,1,0]);
+}
 
 // ---------- terén ----------
 {
@@ -233,7 +242,112 @@ const wallMat = mat(/* glsl */`
     bool w = false; bool door = false;
     float cell = 0.0;
     if (v > 0.0) {
-      if (st > 14.5) {                // velká hala: skoro plná zeď, jen pár malých okének
+      if (st > 37.5) {                // Vlněna I: reflective glass curtain wall
+        float q=mod(u,1.35),f=mod(v,3.72);
+        col=mix(vec3(.31,.43,.52),vec3(.65,.76,.80),hash(floor(vec2(u/1.35,v/3.72))));
+        if(q<.10||f<.16)col=vec3(.24,.30,.34);
+        w=q>.14&&f>.22;
+      } else if(st > 36.5) {          // Horizontal glazed floors with light slab edges
+        float f=mod(v,3.65),q=mod(u,1.5);
+        col=f<.43?vec3(.83,.84,.79):mix(vec3(.31,.43,.44),vec3(.52,.65,.63),hash(floor(vec2(u/1.5,v/3.65))));
+        if(q<.09&&f>.43)col=vec3(.30,.35,.34);
+        w=f>.6&&q>.13;
+      } else if(st > 35.5) {          // Dorn: terracotta spandrels / continuous ribbon windows
+        float f=mod(v,4.05),q=mod(u,1.7);
+        w=f>1.6&&f<3.5&&u>.45&&u<len-.45;
+        if(q<.09)w=false;
+        if(mod(v,.45)<.04)col*=.91;
+      } else if(st > 34.5) {          // Mall: brick piers, dark shopfront at ground level
+        float q=mod(u,7.5);
+        w=(v<4.5&&q>.65)||(v>6.0&&v<8.6&&q>1.8&&q<5.7);
+        if(mod(v,.23)<.035||mod(u+floor(v/.23)*.35,.7)<.04)col*=.86;
+      } else if(st > 33.5) {          // Low industrial buildings
+        w=mod(u,5.2)>1.0&&mod(u,5.2)<4.4&&v>1.5&&mod(v,3.8)>1.3&&mod(v,3.8)<3.1;
+      } else if(st > 32.5) {          // Greenhouse glass and narrow frame
+        col=mix(vec3(.57,.68,.69),vec3(.72,.80,.80),hash(floor(vec2(u/1.4,v/1.8))));
+        if(mod(u,1.4)<.09||mod(v,1.8)<.09)col=vec3(.75,.78,.75);
+      } else if(st > 31.5) {          // Hotel setback, dark cladding
+        w=mod(u,3.2)>.7&&mod(u,3.2)<2.6&&mod(v,3.7)>1.0&&mod(v,3.7)<3.2;
+      } else if(st > 30.5) {          // Clarion light facade, staggered framed windows
+        float f=mod(v,3.72),q=mod(u+mod(floor(v/3.72),2.)*1.6,3.2);
+        if(f<.16)col*=.84;
+        if(q>.45&&q<2.77&&f>.55&&f<3.38)col=vec3(.70,.76,.72);
+        w=q>.62&&q<2.58&&f>.72&&f<3.2;
+      } else if(st > 29.5) {          // Historic brick hall, repeated arched windows
+        float q=mod(u,6.1)-3.05;
+        w=v>1.1&&v<6.8&&abs(q)<1.65&&((v<5.15)||q*q+(v-5.15)*(v-5.15)<2.72);
+        if(abs(q)<.10)w=false;
+        if(mod(v,.24)<.035||mod(u+floor(v/.24)*.4,.8)<.04)col*=.86;
+      } else if(st > 28.5) {          // Triniti / office facade: deep light vertical fins
+        float q=mod(u,1.8),f=mod(v,3.4);
+        w=q>.35&&q<1.46&&f>.30&&f<3.0;
+        if(q<.25)col*=1.04;
+      } else if(st > 27.5) {          // Palác Trnitá: regular windows / balcony recesses
+        float q=mod(u,3.1),f=mod(v,3.05);
+        w=q>.75&&q<2.48&&f>.75&&f<2.7;
+        if(q>.5&&q<2.72&&f>.53&&f<2.88)col*=.81;
+      } else if(st > 26.5) {          // Vlněna: green glass, dark mullions and masonry frame
+        float q=mod(u,1.8),f=mod(v,3.7);
+        col=mix(vec3(.28,.39,.37),vec3(.49,.62,.56),hash(floor(vec2(u/1.8,v/3.7))));
+        if(q<.19||f<.48)col=vC*.83;
+        w=q>.24&&f>.55;
+      } else if(st > 25.5) {          // Domov mládeže: sparse coloured patches in a light facade
+        float q=mod(u,2.8),f=mod(v,2.95);
+        float zone=mod(floor(u/8.4)+floor(v/8.85),6.);
+        if(zone<1.)col=vec3(.75,.32,.38);else if(zone<2.)col=vec3(.45,.69,.76);else if(zone<3.)col=vec3(.65,.79,.63);
+        if(q>.55&&q<2.25&&f>.73&&f<2.29)col=vec3(.91,.93,.89);
+        w=q>.72&&q<2.07&&f>.9&&f<2.12;
+      } else if (st > 24.5) {                // Internát India: průběžná zapuštěná okna a světlé parapety
+        float f = mod(v, 3.1);
+        w = f > 1.10 && f < 2.62 && u > 0.7 && u < len - 0.7;
+        if (f < 0.22) col *= 0.83;
+        if (mod(u, 1.35) < 0.10) w = false;
+      } else if (st > 23.5) {         // A4: skleněný plášť s jemnou mříží a svislými lamelami
+        float f = mod(v, 3.5), q = mod(u, 1.55);
+        col = mix(vec3(0.33,0.45,0.53), vec3(0.57,0.68,0.72), fract(floor(u / 1.55) * 0.37));
+        if (f < 0.17 || q < 0.12) col = vec3(0.36,0.39,0.40);
+        w = f > 0.25 && f < 3.25 && q > 0.17;
+      } else if (st > 22.5) {         // Domeq I: teplý obklad a čtvercová okna
+        float f = mod(v, 3.3), q = mod(u + 0.5, 3.9);
+        col *= 0.94 + 0.08 * hash(floor(vec2(u / 0.45, v / 0.22)));
+        w = q > 1.1 && q < 2.85 && f > 1.00 && f < 2.75;
+        if ((q > 0.94 && q < 3.00) && f > 0.87 && f < 2.9) col *= 0.65;
+      } else if (st > 21.5) {         // Domeq II/III: bílé plochy, červené rámy a stíněná okna
+        float f = mod(v, 3.05), q = mod(u + 0.7, 4.7);
+        bool frame = q > 1.0 && q < 3.6 && f > 0.55 && f < 2.8;
+        if (frame) col = vec3(0.55,0.19,0.16);
+        w = q > 1.22 && q < 3.37 && f > 0.77 && f < 2.59;
+        if (mod(v, 3.05) < 0.14) col *= 0.90;
+      } else if (st > 20.5) {         // tělocvična: dvě vysoká prosklená pásma
+        float f = mod(v, 4.6), q = mod(u, 1.6);
+        w = v > 1.7 && f > 1.35 && f < 4.25 && q > 0.12 && u > 0.65 && u < len - 0.65;
+        if (f > 1.1 && f < 4.4) col = vec3(0.78,0.80,0.77);
+      } else if (st > 19.5) {         // koleje bratří Žůrků: pastelové svislé pásy a bílé rámy
+        float q = mod(u, 4.0), f = mod(v, 3.0);
+        if (mod(floor(u / 4.0), 4.0) < 1.0) col = vec3(0.86,0.67,0.52);
+        if (q > 0.65 && q < 3.35 && f > 0.8 && f < 2.23) col = vec3(0.91,0.92,0.88);
+        w = q > 0.83 && q < 3.17 && f > 0.97 && f < 2.05;
+        if (abs(q - 2.0) < 0.10) w = false;
+      } else if (st > 18.5) {         // GiTy: vodorovné okenní pásy a světlé svislé členění
+        float f = mod(v, 3.45), q = mod(u, 2.0);
+        w = f > 1.12 && f < 2.69 && u > 0.75 && u < len - 0.75;
+        if (q < 0.10) w = false;
+        if (f < 0.20) col *= 0.82;
+        if (len > 28.0 && abs(u - len * 0.50) < 1.2) { w = false; col = vec3(0.85,0.86,0.83); }
+      } else if (st > 17.5) {                // zvonice sv. Jiljí: obloukový zvukový otvor pod hodinami
+        float dx = u - len * 0.5;
+        w = abs(dx) < 0.65 && v > 10.1 && v < 13.4 && (v < 12.75 || dx*dx + (v-12.75)*(v-12.75) < 0.4225);
+      } else if (st > 16.5) {         // loď sv. Jiljí: širší oblouková okna v jedné řadě
+        float sp = 5.8, count = floor((len - 0.6) / sp);
+        float off = (len - count * sp) * 0.5, q = (u - off) / sp;
+        float dx = (fract(q) - 0.5) * sp;
+        w = q >= 0.0 && q < count && abs(dx) < 0.85 && v > 3.0 && v < 8.0 && (v < 7.15 || dx*dx + (v-7.15)*(v-7.15) < 0.7225);
+        if (v < 0.55) col *= 0.86;
+      } else if (st > 15.5) {         // tribunová věž: několik malých oken, bez obytné okenní mřížky
+        float dx = u - len * 0.5;
+        w = (abs(dx) < 0.62 && v > 4.3 && v < 6.1) || (abs(dx) < 0.32 && v > 8.35 && v < 9.15);
+        door = abs(dx) < 0.62 && v < 2.8 && (v < 2.18 || dx*dx + (v-2.18)*(v-2.18) < 0.3844);
+      } else if (st > 14.5) {                // velká hala: skoro plná zeď, jen pár malých okének
         float a = floor(u / 6.4), r = floor(v / 5.2);
         w = fract(u / 6.4) > 0.72 && fract(v / 5.2) > 0.55 && fract(v / 5.2) < 0.78 && hash(vec2(a, r) + len) > 0.5;
       } else if (st > 13.5) {                // sklo a kámen (moderní stavby): pásy skla s příčkami
@@ -302,8 +416,8 @@ const wallMat = mat(/* glsl */`
       if (st > 3.5 && st < 4.5 && w) e = vec3(1.0, 0.72, 0.38) * 0.9;
       gl_FragColor = vec4(e, 1.0); return;
     }
-    if (w) col = vec3(0.30, 0.38, 0.50) + (hh > 0.85 ? vec3(0.30, 0.28, 0.14) : vec3(0.0));
-    if (door) col = vec3(0.52, 0.52, 0.54);
+    if (w && !(st > 23.5 && st < 24.5) && !(st>26.5&&st<27.5) && !(st>36.5)) col = vec3(0.30, 0.38, 0.50) + (hh > 0.85 ? vec3(0.30, 0.28, 0.14) : vec3(0.0));
+    if (door) col = st > 15.5 ? vec3(0.34, 0.26, 0.18) : vec3(0.52, 0.52, 0.54);
     if (v < 0.5 && v > -50.0) col *= 0.82;
     gl_FragColor = vec4(shade(col, n, vW), 1.0);
   }`, {}, THREE.DoubleSide);
@@ -366,6 +480,7 @@ function roofDeco(b, X, eave, rc) {
       const sk = rest.length ? [rest[0] / 255, rest[1] / 255, rest[2] / 255] : null;
       for (const sd of [-1, 1]) {
         both(f(0, sd * w / 2, 0), f(L, sd * w / 2, 0), f(L, 0, h), f(0, 0, h), col.map((q) => q * (sd < 0 ? 1 : 0.82)));
+        if(b.s===33)for(let s=1;s<L;s+=4)beam(X,f(s,sd*w/2,.04),f(s,0,h+.04),.06,[.55,.62,.61]);
         if (sk) both(f(1, sd * w * 0.24, h * 0.52 + 0.06), f(L - 1, sd * w * 0.24, h * 0.52 + 0.06), f(L - 1, sd * w * 0.12, h * 0.76 + 0.06), f(1, sd * w * 0.12, h * 0.76 + 0.06), sk);
       }
       for (const s_ of [0, L]) both(f(s_, -w / 2, 0), f(s_, w / 2, 0), f(s_, 0, h), f(s_, 0, h), col.map((q) => q * 0.7));
@@ -381,7 +496,7 @@ function roofDeco(b, X, eave, rc) {
     if (b.s === 12) {               // přístřešek: deska střechy na sloupech, bez stěn
       const ring = b.p, rc = C255(b.rc), e = b.e, th = 0.35;
       const pts = ring.map(([x, y]) => new THREE.Vector2(x, y));
-      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts, [])) {
+      for (const [i, j, k] of b.model==='vault'?[]:THREE.ShapeUtils.triangulateShape(pts, [])) {
         const A = tv(...ring[i], e), Bp = tv(...ring[j], e), Cp = tv(...ring[k], e);
         const nn = new THREE.Vector3(...Bp).sub(new THREE.Vector3(...A)).cross(new THREE.Vector3(...Cp).sub(new THREE.Vector3(...A)));
         if (nn.y < 0) pushTri(R, A, Cp, Bp, rc, [0, 0, 0, 0]); else pushTri(R, A, Bp, Cp, rc, [0, 0, 0, 0]);
@@ -395,6 +510,29 @@ function roofDeco(b, X, eave, rc) {
           const t = (k + 0.5) / n, f = frameAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0, ang);
           pushBox(X, f, -0.15, 0.15, -0.6, -0.3, b.b, e - th, [0.42, 0.44, 0.46], [0, 1, 0, 0]);
         }
+      }
+      if(b.model==='terminal'||b.model==='vault') {
+        const edge=ring.map((p,i)=>[p,ring[(i+1)%ring.length]]).sort((a,b)=>Math.hypot(b[1][0]-b[0][0],b[1][1]-b[0][1])-Math.hypot(a[1][0]-a[0][0],a[1][1]-a[0][1]))[0];
+        const a=Math.atan2(edge[1][1]-edge[0][1],edge[1][0]-edge[0][0]),ca=Math.cos(a),sa=Math.sin(a);
+        const ss=ring.map(([x,y])=>x*ca+y*sa),tt=ring.map(([x,y])=>-x*sa+y*ca),s0=Math.min(...ss),s1=Math.max(...ss),t0=Math.min(...tt),t1=Math.max(...tt);
+        const f=(s,t,z)=>tv(ca*s-sa*t,sa*s+ca*t,z),col=[.82,.85,.82];
+        for(let s=s0+5;s<s1-3;s+=15) {
+          if(b.model==='vault') {
+            let prev=null;
+            for(let i=0;i<=16;i++){const t=t0+(t1-t0)*i/16,p=f(s,t,e+Math.sin(Math.PI*i/16)*3.2);if(prev)beam(X,prev,p,.22,col);prev=p;}
+          } else {
+            for(let t=t0+6;t<t1-4;t+=18)if(pointInPoly(ca*s-sa*t,sa*s+ca*t,ring))pushBox(X,frameAt(ca*s-sa*t,sa*s+ca*t,0,a),-.23,.23,-.23,.23,b.b,e-1,col,[0,1,0,0]);
+            for(let t=t0+2;t<t1-2;t+=6) {
+              const mid=f(s,t+3,e-2.1);
+              if(!pointInPoly(ca*s-sa*(t+3),sa*s+ca*(t+3),ring))continue;
+              beam(X,f(s,t,e-.6),mid,.20,col);beam(X,mid,f(s,t+6,e-.6),.20,col);beam(X,f(s,t,e-.6),f(s,t+6,e-.6),.18,col);
+            }
+          }
+        }
+        if(b.model==='terminal')for(let i=0;i<ring.length;i++){
+          const [x,y]=ring[i],[xx,yy]=ring[(i+1)%ring.length];beam(X,tv(x,y,e+.7),tv(xx,yy,e+.7),.14,col);
+        }
+        if(b.dz)roofDeco(b,X,e,rc);
       }
       continue;
     }
@@ -418,6 +556,40 @@ function roofDeco(b, X, eave, rc) {
         [[0, lo, len, st], [len, lo, len, st], [len, eRel, len, st]]);
       // druhý trojúhelník čtyřúhelníku má jiné rohy -> doplnit atributy ručně
       W.a.splice(W.a.length - 12, 12, 0, lo, len, st, len, eRel, len, st, 0, eRel, len, st);
+    }
+    if (b.fins || b.balconies) {    // modelové prvky průčelí; polohy jsou odvozené z hran půdorysu
+      const edges = ring.map(([x,y], i) => {
+        const [xx,yy] = ring[(i+1)%ring.length], dx=xx-x, dy=yy-y, l=Math.hypot(dx,dy);
+        return {x,y,dx,dy,l,a:Math.atan2(dy,dx),nx:dy/l,ny:-dx/l};
+      }).filter(q=>q.l>5);
+      if (b.fins) for (const q of edges.filter(q=>q.l>28)) {
+        for (const t of [0.04,0.50,0.96]) {
+          const f=frameAt(q.x+q.dx*t+q.nx*0.4,q.y+q.dy*t+q.ny*0.4,0,q.a);
+          pushBox(X,f,-0.65,0.65,-0.5,0.5,b.g,eave+0.3,[0.83,0.85,0.83],[0,1,1,0]);
+        }
+      }
+      if (b.balconies) {
+        const concrete=b.balconies==='concrete';
+        const candidates=edges.filter(q=>concrete ? q.nx+q.ny < -0.2 : q.l<27 && q.nx+q.ny<0);
+        const selected=candidates.sort((a,b)=>b.l-a.l).slice(0,concrete?2:1);
+        for(const q of selected) for(const t of concrete?[0.28,0.72]:[0.5]) {
+          const f=frameAt(q.x+q.dx*t,q.y+q.dy*t,0,q.a), hw=concrete?1.55:2.0;
+          for(let z=b.g+3.2;z<eave-1;z+=concrete?3.05:3.3) {
+            pushBox(X,f,-hw,hw,-2.0,0.10,z,z+0.20,concrete?[0.82,0.83,0.79]:[0.42,0.45,0.45],[0,1,1,0]);
+            pushBox(X,f,-hw,hw,-2.0,-1.86,z+0.20,z+1.05,[0.44,0.49,0.48],[0,1,1,0]);
+            for(const s of [-hw,hw]) pushBox(X,f,s-0.10,s+0.10,-2.0,0.06,z,z+3.05,concrete?[0.84,0.85,0.81]:[0.46,0.49,0.48],[0,1,1,0]);
+            if(concrete) pushBox(X,f,-hw+0.15,hw-0.15,-0.16,-0.07,z+0.25,z+2.7,[0.59,0.17,0.13],[0,1,1,0]);
+          }
+        }
+      }
+    }
+    if(b.ornaments)for(const o of b.ornaments){
+      const [x,y]=o.xy,z=b.g+o.z,col=C255(o.c),rad=o.w/2,top=z+o.h;
+      for(let i=0;i<32;i++){
+        const a=i*Math.PI/16,aa=(i+1)*Math.PI/16,p=[x+Math.cos(a)*rad,y+Math.sin(a)*rad],q=[x+Math.cos(aa)*rad,y+Math.sin(aa)*rad];
+        pushQuad(X,tv(...p,z),tv(...q,z),tv(...q,top),tv(...p,top),i%2?col:col.map(v=>v*.72),[0,1,1,0]);
+        pushTri(X,tv(x,y,top),tv(...p,top),tv(...q,top),[.25,.29,.29],[0,1,1,0]);
+      }
     }
     if (b.r === 'flat' || !b.parts.length || rot) {
       const pts = ring.map(([x, y]) => new THREE.Vector2(x, y));
@@ -600,7 +772,7 @@ function roofDeco(b, X, eave, rc) {
       for (let i = 0; i < n; i++) {
         const a0 = rot + i / n * Math.PI * 2, a1 = rot + (i + 1) / n * Math.PI * 2;
         const p0 = [Math.cos(a0) * R0, Math.sin(a0) * R0], p1 = [Math.cos(a1) * R0, Math.sin(a1) * R0];
-        const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), lo = t.b - b.g, hi = t.h - b.g, st = t.stone ? 2 : 4;
+        const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), lo = t.b - b.g, hi = t.h - b.g, st = t.top === 'baroque' ? 18 : t.stone ? 2 : 4;
         pushQuad(W, f(p0[0], p0[1], t.b), f(p1[0], p1[1], t.b), f(p1[0], p1[1], t.h), f(p0[0], p0[1], t.h), wcol, [0, 0, 0, 0]);
         W.a.splice(W.a.length - 24, 24, 0, lo, len, st, len, lo, len, st, len, hi, len, st, 0, lo, len, st, len, hi, len, st, 0, hi, len, st);
       }
@@ -610,7 +782,8 @@ function roofDeco(b, X, eave, rc) {
         const a = i * Math.PI / 2, cx = Math.cos(a) * (T + 0.03), cy = Math.sin(a) * (T + 0.03);
         const ff = frameAt(t.x + Math.cos(t.a) * cx - Math.sin(t.a) * cy, t.y + Math.sin(t.a) * cx + Math.cos(t.a) * cy, 0, t.a + a + Math.PI / 2);
         const cw = Math.min(1.1, T * 0.55);
-        pushBox(X, ff, -cw, cw, -0.03, 0.03, t.h - 2.2 - cw * 2, t.h - 2.2, [0.95, 0.93, 0.85], [0.6, 1, 0, 0]);
+        const gap = t.top === 'baroque' ? 0.6 : 2.2;
+        pushBox(X, ff, -cw, cw, -0.03, 0.03, t.h - gap - cw * 2, t.h - gap, [0.95, 0.93, 0.85], [0.6, 1, 0, 0]);
       }
       const H = t.to - t.h;
       if (t.top === 'spire') {
@@ -619,6 +792,13 @@ function roofDeco(b, X, eave, rc) {
           const a = rot + k * Math.PI / 2, cx = Math.cos(a) * R0 * 0.9, cy = Math.sin(a) * R0 * 0.9;
           ring(R, (s_, u_, z) => f(cx + s_, cy + u_, z), 0.45, 0, t.h, t.h + H * 0.18, 4, tc, [0, 0, 0, 0], Math.PI / 4);
         }
+      } else if (t.top === 'baroque') {    // komárovská zvonice: čtyřboká báň bez otevřené lucerny
+        const profile = [[1.08,0.00],[0.93,0.06],[0.70,0.16],[0.60,0.23],[0.67,0.29],[0.61,0.49],[0.44,0.63],[0.20,0.70],[0.24,0.75],[0.12,0.83],[0.025,1.00]];
+        for (let i = 1; i < profile.length; i++) {
+          const [r0,z0] = profile[i - 1], [r1,z1] = profile[i];
+          ring(R, f, R0*r0, R0*r1, t.h+H*z0, t.h+H*z1, 4, tc, [0,0,0,0], rot);
+        }
+        pushBox(X, f, -0.65, 0.65, -0.07, 0.07, t.to+0.6, t.to+0.75, GOLDC, [0,1,0,0]);
       } else if (t.top === 'helm') {       // barokní báně: střecha – lucerna – cibule – špice
         ring(R, f, R0 * 1.05, R0 * 0.55, t.h, t.h + H * 0.22, 8, tc, [0, 0, 0, 0]);
         ring(X, f, R0 * 0.42, R0 * 0.42, t.h + H * 0.22, t.h + H * 0.42, 8, wcol, [0, 1, 0, 0]);
@@ -834,6 +1014,25 @@ function roofDeco(b, X, eave, rc) {
     for (const q of br.p) if (!P.length || Math.hypot(q[0] - P[P.length - 1][0], q[1] - P[P.length - 1][1]) > 0.3) P.push([...q]);
     if (P.length < 2) return;
     for (let it = 0; it < 3; it++) { const z = P.map((q) => q[2]); for (let i = 1; i < P.length - 1; i++) P[i][2] = Math.max(0.25 * z[i - 1] + 0.5 * z[i] + 0.25 * z[i + 1], P[i][3] + 0.15); }
+    let waterSpan=null;
+    if(br.span){
+      const [a,b]=br.span,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+      const nearZ=q=>P.reduce((best,p)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(best[0]-q[0],best[1]-q[1])?p:best,P[0])[2];
+      const za=nearZ(a),zb=nearZ(b),col=C255(br.col||[180,185,180]);
+      const f=(t,side,h)=>tv(a[0]+dx*t+nx*side,a[1]+dy*t+ny*side,za+(zb-za)*t+h);
+      waterSpan=(x,y)=>{const t=((x-a[0])*dx+(y-a[1])*dy)/(len*len);return t>-.04&&t<1.04&&Math.abs((x-a[0])*nx+(y-a[1])*ny)<br.w;};
+      if(br.style==='arch'||br.style==='single_arch')for(const side of br.style==='single_arch'?[0]:[-hw+.15,hw-.15]) {
+        const h=br.archH;
+        for(let i=0;i<24;i++){const t=i/24,tt=(i+1)/24;beam(L,f(t,side,Math.sin(Math.PI*t)*h+.3),f(tt,side,Math.sin(Math.PI*tt)*h+.3),br.style==='arch'?.65:.48,col);}
+        for(let i=1;i<12;i++){const t=i/12;beam(L,f(t,side,.15),f(t,side,Math.sin(Math.PI*t)*h),.095,[.47,.52,.51]);}
+      }
+      if(br.style==='truss')for(const side of [-hw+.15,hw-.15]){
+        for(let i=0;i<8;i++){const t=i/8,tt=(i+1)/8;beam(L,f(t,side,.2),f(tt,side,.2),.38,col);beam(L,f(t,side,br.archH),f(tt,side,br.archH),.40,col);beam(L,f(t,side,.2),f(t,side,br.archH),.30,col);beam(L,f(t,side,i%2?.2:br.archH),f(tt,side,i%2?br.archH:.2),.30,col);}
+        beam(L,f(1,side,.2),f(1,side,br.archH),.30,col);
+        for(let i=0;i<=8;i++)beam(L,f(i/8,-hw+.15,br.archH),f(i/8,hw-.15,br.archH),.30,col);
+      }
+      if(br.style==='girder')for(const side of [-hw+.1,hw-.1])beam(L,f(0,side,.6),f(1,side,.6),.85,col);
+    }
     // směry úseků a kolmice v bodech (pokos: na ohybu se sousední úseky potkají ve stejném rohu, bez mezer a překryvů)
     const U = [], M = [];
     for (let i = 0; i < P.length - 1; i++) { const dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], l = Math.hypot(dx, dy); U.push([dx / l, dy / l, l]); }
@@ -868,7 +1067,7 @@ function roofDeco(b, X, eave, rc) {
           A(x1 + n1[0] * k1 + uy * 0.07, y1 + n1[1] * k1 - ux * 0.07, z1 + 0.12), A(x1 + n1[0] * k1 - uy * 0.07, y1 + n1[1] * k1 + ux * 0.07, z1 + 0.12), [0.30, 0.29, 0.28], [0, 0, 0, 0]);
       }
       const ext = [1, -1].map((sg) => !covered(bi, (x0 + x1) / 2 + (n0[0] + n1[0]) / 2 * sg * (1 + 0.5 / hw), (y0 + y1) / 2 + (n0[1] + n1[1]) / 2 * sg * (1 + 0.5 / hw), (z0 + z1) / 2));   // volná hrana?
-      if (Math.max(z0 - g0, z1 - g1) < EMB) {                                                                                             // násyp
+      if (Math.max(z0 - g0, z1 - g1) < EMB && !(waterSpan&&waterSpan((x0+x1)/2,(y0+y1)/2))) {                                                                                             // násyp
         for (const sg of [1, -1]) if (ext[sg > 0 ? 0 : 1]) slope(x0 + n0[0] * sg, y0 + n0[1] * sg, z0, g0, x1 + n1[0] * sg, y1 + n1[1] * sg, z1, g1, [M[i][0] * sg, M[i][1] * sg], [M[i + 1][0] * sg, M[i + 1][1] * sg]);
         run += len; while (run >= nextPier) nextPier += foot ? 15 : 22;
         continue;
@@ -891,7 +1090,7 @@ function roofDeco(b, X, eave, rc) {
       run += len;
       while (run >= nextPier) {                                                                                                         // pilíře po ~22 m, jen kde je pod mostem místo
         const t = 1 - (run - nextPier) / len, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, z = z0 + (z1 - z0) * t, g = g0 + (g1 - g0) * t;
-        if (z - g > 2.5 && !(foot && br.w < 4 && run < 30)) pushBox(L, frameAt(x, y, g - 0.5, Math.atan2(uy, ux)), -0.7, 0.7, -hw * 0.75, hw * 0.75, 0, z - th - g + 0.5, side.map((v) => v * 0.92), [0, 1, 0, 0]);
+        if (z - g > 2.5 && !(foot && br.w < 4 && run < 30) && !(waterSpan&&waterSpan(x,y)&&br.style!=='concrete')) pushBox(L, frameAt(x, y, g - 0.5, Math.atan2(uy, ux)), -0.7, 0.7, -hw * 0.75, hw * 0.75, 0, z - th - g + 0.5, side.map((v) => v * 0.92), [0, 1, 0, 0]);
         nextPier += foot ? 15 : 22;
       }
     }

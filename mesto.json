@@ -1,0 +1,77 @@
+{
+  "nazev": "Komárov",
+  "titulek": "Izometrický Komárov",
+  "h1": [
+    "Izometrický",
+    "Komárov"
+  ],
+  "podtitul": "Brněnský Komárov a blízké okolí ve stylu SimCity 2000.",
+  "popis": "Izometrická pixel-art mapa brněnského Komárova a okolí z otevřených dat. Roční období, den a noc, počasí a MHD podle jízdních řádů IDS JMK.",
+  "url": "",
+  "stred": [
+    16.6245,
+    49.1821
+  ],
+  "polovina": 1150.0,
+  "ctverce": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      -1
+    ]
+  ],
+  "href": 195.7,
+  "dno": -35,
+  "mhd": {
+    "gtfs": "https://kordis-jmk.cz/gtfs/gtfs.zip",
+    "zdroj": "IDS JMK / KORDIS JMK",
+    "zdroj_url": "https://www.arcgis.com/home/item.html?id=379d2e9a7907460c8ca7fda1f3e84328"
+  },
+  "vanocni_strom": null,
+  "jedna_budova": [
+    "Kostel svatého Jiljí",
+    "Úřad městské části Brno-jih",
+    "GiTy – bývalý Výzkumný ústav valivých ložisek",
+    "Areál GiTy",
+    "Koleje bratří Žůrků",
+    "Bývalý Internát India – koleje Sladkého",
+    "Saunička",
+    "Sluníčko – SVČ Helceletka",
+    "ZŠ Tuháčkova – tělocvična",
+    "ZŠ Tuháčkova – hlavní budova",
+    "Domeq I",
+    "Domeq II",
+    "Domeq III",
+    "A4 Ponávka",
+    "Skleníky Ráječek",
+    "Skleníky Ráječek – západní blok",
+    "Bývalý vysílač RKS Brno-Komárov",
+    "Ráječek – provozní budova",
+    "Domov mládeže Klášterského",
+    "Domov mládeže – zázemí",
+    "Mateřská škola Klášterského",
+    "U vlečky – hlavní průmyslová hala",
+    "Areál U vlečky 719",
+    "Areál U vlečky – provozní objekt",
+    "Ústřední autobusové nádraží Zvonařka",
+    "Palác Trnitá",
+    "Palác Trnitá – vnitroblok",
+    "Historická budova na rohu Trnité a Opuštěné",
+    "Triniti",
+    "Galerie Vaňkovka",
+    "Wannieck Gallery",
+    "Dorn",
+    "Clarion Congress Hotel Brno",
+    "Clarion – ustoupená horní podlaží",
+    "Vlněna – kancelářské budovy",
+    "Vlněna – budova H",
+    "Vlněna – severní budova",
+    "Vlněna – budova I",
+    "Vlněna – budova I, konzola",
+    "Dornych – plánovaná podoba",
+    "Dornych – polozastřešená plaza (plán)"
+  ]
+}

@@ -100,7 +100,7 @@ for chunk in chunks:
     # budovy: obrys = konvexní obal půdorysu dole a nahoře
     for b in merge_parts(src['buildings']):
         ring = np.array(b['ring'])
-        top = b['top'] + (22 if b['cls'] == 'kostel' else 0.6)
+        top = b['top'] + (0.6 if b.get('exact_top') else 22 if b['cls'] == 'kostel' else 0.6)
         pts = [px(x, y, z)[:2] for x, y in ring for z in (b['base'], top)]
         hull = MultiPoint(pts).convex_hull
         if hull.geom_type != 'Polygon': continue
@@ -171,7 +171,7 @@ for chunk in chunks:
 
 # místa s krátkým popisem (fakta z dat + ověřené zdroje)
 # místa s krátkým příběhem: mista.json [{"nazev", "lat", "lon", "text"}, ...] (fakta z ověřených zdrojů)
-PLACES = [(m['nazev'], m['lat'], m['lon'], m['text']) for m in json.load(open('mista.json', encoding='utf-8'))] if os.path.exists('mista.json') else []
+PLACES = json.load(open('mista.json', encoding='utf-8')) if os.path.exists('mista.json') else []
 def gz(x, y):
     for gr in grounds:
         lx, ly = x - gr['cx'], y - gr['cy']
@@ -185,12 +185,13 @@ def gz(x, y):
 # co je potřeba dodat ručně (fotky): klíčové objekty z assets/dominanty.json, žluté značky v režimu „vč. rozpracovaného“
 NEEDS = []     # fotky ke všem dominantám jsou dodané (dřív žluté značky 📷)
 places = []
-for name, lat, lon, text in PLACES:
+for place in PLACES:
+    name, lat, lon, text = (place[k] for k in ('nazev', 'lat', 'lon', 'text'))
     x, y = to_local(lon, lat)
     c = chunk_of(float(x), float(y))
     if c not in CKEY: continue
     OFF = (0.0, 0.0)
-    places.append({'name': name, 'text': text, 'lon': lon, 'lat': lat, 'k': CKEY[c], 'xy': list(px(float(x), float(y), gz(x, y))[:2])})
+    places.append({'name': name, 'text': text, 'sources': place.get('zdroje', []), 'lon': lon, 'lat': lat, 'k': CKEY[c], 'xy': list(px(float(x), float(y), gz(x, y))[:2])})
 
 cam = {'x0': info['x0'], 'y1': info['y1'], 'mpp': info['mpp'], 'X': list(map(float, CAM_X)), 'Y': list(map(float, CAM_Y)),
        'half': HALF, 'grounds': grounds}

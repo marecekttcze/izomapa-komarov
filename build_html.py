@@ -1,5 +1,5 @@
 """Z web/app.html a mesto.json vyrobí site/index.html (texty, meta, sitemap). Výsledná složka site/ je statický web."""
-import html, json, os, re
+import html, json, os, re, shutil
 from PIL import Image
 import geo
 from geo import MESTO
@@ -24,6 +24,8 @@ def og_obrazek(out='site/og.jpg', W=1200, H=630, dolu=1):
 
 
 M = MESTO
+os.makedirs('site/vendor', exist_ok=True)
+shutil.copyfile('node_modules/openseadragon/build/openseadragon/openseadragon.min.js', 'site/vendor/openseadragon.min.js')
 SITE_URL = (M.get('url') or '').rstrip('/')          # plná adresa webu (kvůli og:image a sitemap); prázdné = bez nich
 mhd = M.get('mhd') or {}
 E = lambda t: html.escape(t or '', quote=True)

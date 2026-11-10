@@ -1,6 +1,6 @@
 # stáhne listy DMP 1G (ČÚZK, CC BY 4.0, laserové skenování povrchu) pokrývající budovy mapy do build/dmp/
 # python dmp_fetch.py   (seznam listů z ATOM feedu ČÚZK se stáhne do build/dmp/atom.xml, ~24 MB)
-import sys, re, glob, os, subprocess
+import sys, re, glob, os, subprocess, zipfile
 import pyarrow.parquet as pq, shapely
 os.makedirs('build/dmp', exist_ok=True)
 A = 'build/dmp/atom.xml'
@@ -22,5 +22,7 @@ for n in use:
     z = f'build/dmp/{n}.laz'
     if os.path.exists(z): continue
     subprocess.run(['curl', '-sL', '-m', '180', '-o', f'build/dmp/{n}.zip', f'https://openzu.cuzk.cz/opendata/DMP1G/epsg-5514/{n}.zip'], check=True)
-    subprocess.run(['unzip', '-oq', f'build/dmp/{n}.zip', '-d', 'build/dmp'], check=True); os.remove(f'build/dmp/{n}.zip')
+    with zipfile.ZipFile(f'build/dmp/{n}.zip') as archive:
+        archive.extractall('build/dmp')
+    os.remove(f'build/dmp/{n}.zip')
 print('hotovo', len(glob.glob('build/dmp/*.laz')))

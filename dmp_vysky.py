@@ -1,7 +1,7 @@
 # změří budovy z mračna bodů DMP 1G (body tříd 2 terén, 6 budova): python dmp_vysky.py  (po dmp_fetch.py)
 # build/dmp_vysky.json: id -> [plocha, bodů, medián nad terénem, p90 nad terénem, patra OSM, výška v datech, typ, lat, lon]
 # assets/dmp_vysky.json: id -> [medián, p90] jen u spolehlivých měření (ty použije prep.py), build/dmp_kontrola.csv: zbytek
-import glob, json, math, sys
+import glob, json, math, sys, os
 from multiprocessing import Pool
 import numpy as np, laspy, shapely, pyarrow.parquet as pq
 from shapely import wkb
@@ -31,7 +31,7 @@ def sheet(f):
     return out
 if __name__ == '__main__':
     fs = sorted(glob.glob('build/dmp/*.laz')); acc = {}
-    with Pool(8) as p:
+    with Pool(int(os.environ.get('IZO_WORKERS', '2'))) as p:
         for i, o in enumerate(p.imap_unordered(sheet, fs)):
             for k, (a, b) in o.items():
                 q = acc.setdefault(k, [[], []]); q[0] += a; q[1] += b
