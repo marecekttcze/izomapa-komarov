@@ -1,10 +1,12 @@
 """Spustí lokální vydání mapy Komárova."""
 import argparse
 import functools
+from http.client import HTTPException
 import http.server
 import json
 import pathlib
 import re
+import socket
 import threading
 import time
 from urllib.error import URLError
@@ -46,6 +48,15 @@ class Flights:
             return self.payload
 
 
+class MapServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = not hasattr(socket, 'SO_EXCLUSIVEADDRUSE')
+
+    def server_bind(self):
+        if not self.allow_reuse_address:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 class MapHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, flights=None, **kwargs):
         self.flights = flights
@@ -70,6 +81,19 @@ class MapHandler(http.server.SimpleHTTPRequestHandler):
         return super().send_head()
 
 
+def local_url(port, version):
+    return f'http://127.0.0.1:{port}/?build={version}&run={time.time_ns()}#@49.1754,16.6230,0.80'
+
+
+def serves_version(port, version):
+    try:
+        with urlopen(f'http://127.0.0.1:{port}/tiles.json', timeout=1) as response:
+            return (response.headers.get('Cache-Control', '').startswith('no-store')
+                    and json.loads(response.read(65536)).get('ver') == version)
+    except (OSError, ValueError, HTTPException, AttributeError):
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--no-browser', action='store_true')
@@ -85,11 +109,17 @@ def main():
     config = json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
     flights = Flights(config['stred']) if config.get('letadla') else None
     handler = functools.partial(MapHandler, directory=str(site), flights=flights)
+    if options.port and serves_version(options.port, version):
+        url = local_url(options.port, version)
+        print(f'Komarov - verze {version} uz bezi.\n{url}', flush=True)
+        if not options.no_browser:
+            webbrowser.open(url)
+        return
     try:
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', options.port), handler)
+        server = MapServer(('127.0.0.1', options.port), handler)
     except OSError:
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
-    url = f'http://127.0.0.1:{server.server_port}/?build={version}&run={time.time_ns()}#@49.1754,16.6230,0.80'
+        server = MapServer(('127.0.0.1', 0), handler)
+    url = local_url(server.server_port, version)
     print(f'Komarov - verze {version}\nSlozka: {site}\n{url}\nToto okno ponechte otevrene. Ukonceni: Ctrl+C.', flush=True)
     if not options.no_browser:
         threading.Timer(0.3, lambda: webbrowser.open(url)).start()
