@@ -15,3 +15,9 @@
 .thematic-sample-dashed { border-top-style: dashed; }
 .thematic-sample-fill { height: 9px; background: var(--band-color); border: 1px solid rgba(255,255,255,.25); }
 #thematic-status { font-size: .8rem; color: var(--muted); }
+
+#thematic-markers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.thematic-pin, .thematic-sample-point { background: var(--band-color); color: #192234; border: 2px solid #192234; border-radius: 50%; font: bold 11px/1 system-ui, sans-serif; }
+.thematic-pin { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; padding: 0; pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 1px #fff9; }
+.thematic-pin:hover, .thematic-pin:focus-visible { z-index: 1; outline: 2px solid #fff; outline-offset: 1px; }
+.thematic-sample-point { width: 16px; height: 16px; display: inline-grid; place-items: center; }

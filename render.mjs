@@ -29,7 +29,9 @@ const SWIFTSHADER = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsa
 const linuxExe = process.platform === 'linux' && ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome', '/ms-playwright/chromium-1194/chrome-linux/chrome'].find((p) => fs.existsSync(p));
 const launch = (args) => chromium.launch({ ...(linuxExe ? { executablePath: linuxExe } : {}), args });
 let browser, page;
-if (process.platform === 'linux') {
+if (args.software === '1') {
+  browser = await launch(SWIFTSHADER); page = await browser.newPage();
+} else if (process.platform === 'linux') {
   let hasDri = false;
   try { hasDri = fs.existsSync('/dev/dri') && fs.readdirSync('/dev/dri').some((f) => f.startsWith('renderD')); }
   catch { console.warn('GPU: nelze přečíst /dev/dri, zkouším SwiftShader'); }
@@ -53,11 +55,15 @@ if (process.platform === 'linux') {
     : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']);
   page = await browser.newPage();
 }
-page.on('console', (m) => console.log('[page]', m.text()));
+let contextLost = false;
+page.on('console', (m) => {
+  console.log('[page]', m.text());
+  if (m.text().includes('Context Lost') || m.text().includes('CONTEXT_LOST_WEBGL')) contextLost = true;
+});
 page.on('requestfailed', (r) => console.log('[rf]', r.url(), r.failure()?.errorText));
 page.on('pageerror', (e) => { console.log('[pageerror]', e.message); process.exit(1); });
 const t0 = Date.now();
-await page.goto(`http://127.0.0.1:${port}/render.html?mpp=${mpp}&tile=${tile}&season=${args.season || 'autumn'}&mode=${args.mode || 'day'}&dir=${encodeURIComponent(args.dir || 'build')}&alpha=${args.alpha || '0'}${args.skirt ? `&skirt=${args.skirt}` : ''}${args.gx0 ? `&gx0=${args.gx0}&gy1=${args.gy1}` : ''}`);
+await page.goto(`http://127.0.0.1:${port}/render.html?mpp=${mpp}&tile=${tile}&season=${args.season || 'autumn'}&mode=${args.mode || 'day'}&dir=${encodeURIComponent(args.dir || 'build')}&alpha=${args.alpha || '0'}${args.shadow === "small" ? "&shadow=small" : ""}${args.skirt ? `&skirt=${args.skirt}` : ''}${args.gx0 ? `&gx0=${args.gx0}&gy1=${args.gy1}` : ''}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 240000, polling: 1000 });
 const info = await page.evaluate(() => window.INFO);
 console.log('scéna připravena za', (Date.now() - t0) / 1000, 's', info);
@@ -76,6 +82,7 @@ for (let j = 0; j < info.rows; j++) for (let i = 0; i < info.cols; i++) {
   if (list && !list.has(`${i}_${j}`)) continue;
   const t = Date.now();
   const url = await page.evaluate(([a, b]) => window.renderTile(a, b), [i, j]);
+  if (contextLost) throw new Error('Ztracený kontext WebGL, dlaždice se neuloží.');
   fs.writeFileSync(path.join(outDir, `${i}_${j}.png`), Buffer.from(url.split(',')[1], 'base64'));
   console.log(`dlaždice ${i},${j}`, (Date.now() - t) / 1000, 's');
 }

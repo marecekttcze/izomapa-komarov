@@ -52,7 +52,8 @@ def postav_vrstvy():
     for ext in ('css', 'js'):
         shutil.copyfile(f'web/tematicke-vrstvy.{ext}', f'site/tematicke-vrstvy.{ext}')
     groups = {group['id']: group for group in data['groups']}
-    ordered = [groups[key] for key in ('cadastre', 'flood', 'noise')]
+    keys = ('cadastre', 'flood', 'noise', 'heritage', 'art', 'projects', 'planned')
+    ordered = [groups[key] for key in keys if key in groups]
     controls = []
     sections = []
     for group in ordered:
@@ -64,7 +65,9 @@ def postav_vrstvy():
         )
         sections.append(
             f'<section id="{key}"><h2>{title}</h2><p>{E(group["description"])}</p>'
-            f'<small>{E(group["credit"])} · CC BY</small><ul>{sources}</ul></section>'
+            f'<small>{E(group["credit"])} · CC BY'
+            + (f' · Počet bodů ve výřezu {len(group["markers"])}' if 'markers' in group else '')
+            + f'</small><ul>{sources}</ul></section>'
         )
     page = Path('web/data.html').read_text(encoding='utf-8')
     folder = Path('site/data')
@@ -75,7 +78,8 @@ def postav_vrstvy():
     return {
         'THEMATIC_CSS': '<link rel="stylesheet" href="tematicke-vrstvy.css">',
         'THEMATIC_SCRIPT': '<script src="tematicke-vrstvy.js"></script>',
-        'THEMATIC_MAP': '<svg id="thematic-map" aria-hidden="true" style="display:none"></svg>',
+        'THEMATIC_MAP': ('<svg id="thematic-map" aria-hidden="true" style="display:none"></svg>'
+                         '<div id="thematic-markers" role="group" aria-label="Body datových vrstev"></div>'),
         'THEMATIC_PANEL': (
             '<div class="thematic-summary"><p class="label">Datové vrstvy</p><a href="./data/">Data a zdroje</a></div>'
             '<div class="thematic-controls" id="thematic-controls">'

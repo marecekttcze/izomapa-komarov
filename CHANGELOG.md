@@ -1,5 +1,26 @@
 # Izomapa Komárova – přehled změn
 
+## 10. 11. 2026 – památky, drobná architektura a stavební projekty
+
+Vydání navazuje na původní izomapu [98c4421](https://github.com/adamklatovsky/izomapa/commit/98c4421fd2fad0ae5ed2d53d63afb244c1592d7a) a místní revizi `6f6deb8`.
+
+### Vrstvy a zdroje
+
+- **Památky** přidávají 31 chráněných objektů ve stávajícím výřezu. Karta uvádí druh ochrany a rejstříkové číslo, u kostela sv. Jiljí je připojený dosavadní příběh. [Mapa památkové péče](https://gis.brno.cz/mapa/pamatkova-pece/)
+- **Sochy a drobná architektura** přidávají 109 bodů, například sochy, pamětní desky, kašny a kříže. Karta uvádí dostupné údaje o autorovi, dataci, materiálu a adrese. Záznamy výslovně vedené jako interiérové nebo s poznámkou o odstranění či zániku jsou vynechané. [Objekty drobné architektury](https://data.brno.cz/datasets/0df6fffba75c41ea919c480c975cdbf7)
+- **Stavby v realizaci** ukazují 26 projektů, **Plánované stavby** dalších 42 a budoucí podobu Dornychu. Obrysy ukazují evidovaný rozsah projektu oříznutý na výřez. Stav odpovídá snímku městských dat z 10. listopadu. [Co bude Brno](https://data.brno.cz/datasets/87078374aef145fa8492c76dfd335201)
+- Přepínače mají vlastní symboly a společnou legendu. Kliknutí na symbol otevře kartu s dostupnými údaji a odkazy. Stránka **Data a zdroje** uvádí data podkladů, poskytovatele a odkazy. Vrstvy jsou při otevření vypnuté a načítají se z vydání mapy.
+
+### Dornych a zachování místních úprav
+
+- Přepínač **Plánované stavby** zapíná původní ruční model Dornychu, jeho noční světla a místopisný příběh. Vrstva **Stavby v realizaci** ukazuje rozestavěný projekt jako bod a obrys. Podklad s vypnutým modelem vychází ze stávající mapy staveniště a zachycuje její časový snímek. [Projekt Dornych](https://dornych.cz/)
+- Zachovány obě zdrojové scény, ruční stavby, mosty, střechy, všech 23 místopisných karet a podklady MHD. Z 800 původních dlaždic zůstalo 740 v hlavní mapě beze změny a kopie 60 původních dlaždic se používají v plánované variantě. Hlavní varianta těchto 60 dlaždic má v místě Dornychu kresbu bez budoucích budov.
+
+### Ověření a sestavení
+
+- Ověřeno sedm přepínačů, legenda, památková karta, obě karty Dornychu, model v létě, v zimě i v noci a stránka Data. Prošly stávající automatické testy Pythonu i JavaScriptu.
+- Při nové stavbě dlaždic `postav.sh` vytvoří obě varianty Dornychu. Při samostatné obnově podkladů spusť `python -m nastroje.komarov_vrstvy` a `python build_html.py`.
+
 ## 10. 11. 2026 – hranice katastru, záplavy a hluk
 
 Vydání navazuje na původní izomapu `98c4421` a místní revizi `9f4268b`.

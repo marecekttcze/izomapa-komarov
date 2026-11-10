@@ -22,10 +22,15 @@ fi
 rm -rf site/tiles && mkdir -p site/tiles && rm -f site/tiles.json
 ./render_par.sh                                               # scény, render a dlaždice: několik čtverců najednou podle paměti (./render_par.sh 1 = po jednom)
 for s in summer autumn winter spring; do node render.mjs mpp=0.2 dir=build season=$s alpha=1 stromy=site/stromy > /dev/null; done   # kresby stromů: auta se schovají přesně za ně
-python preview.py
 python overlay.py
 python mhd.py || true                                         # jízdní řády jen když je v mesto.json mhd.gtfs
 python set_status.py hotovo
+if [ "$(python -c 'import json; print(int(bool(json.load(open("mesto.json", encoding="utf-8")).get("tematicke_vrstvy"))))')" = 1 ]; then
+  [ -f build/komarov-vrstvy.json ] || python -m nastroje.komarov_vrstvy
+  python -m nastroje.komarov_plan
+else
+  python preview.py
+fi
 python build_html.py
 echo "Hotovo. Náhled: npm run nahled  a otevři http://localhost:8000"
 echo "Izomapa je zdarma. Jestli ti ušetřila práci, kup autorovi kafe: https://donate.stripe.com/3cI6oA0PE7u65Y9cim8g000 ☕"

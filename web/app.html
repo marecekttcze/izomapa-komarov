@@ -376,11 +376,15 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   const W = OV.w, Hh = OV.h;
   const $ = (id) => document.getElementById(id);
   const isMobile = () => matchMedia('(max-width: 640px)').matches;
-  const state = { season: 'summer', night: 0, weather: 'clear', sel: null, hover: null, wip: false };
+  const state = { season: 'summer', night: 0, weather: 'clear', sel: null, hover: null, wip: false, plan: false };
   const hashTokens = (location.hash || '').slice(1).split('@')[0].split('-');
   const SEASON_TOKEN = { jaro: 'spring', leto: 'summer', podzim: 'autumn', zima: 'winter' };
   for (const t of hashTokens) { if (SEASON_TOKEN[t]) state.season = SEASON_TOKEN[t]; if (t === 'noc') state.night = 1; if (t === 'soumrak') state.night = 0.42; if (t === 'vse') state.wip = true; }
   if (state.season === 'winter') state.weather = 'snow';
+  const planControl = document.querySelector('[data-theme="planned"]');
+  const planPlace = 'Dornych – plánovaná podoba';
+  const isPlanned = (name) => Boolean(TILES.plan && name?.startsWith('Dornych – '));
+  const showPlace = (p) => shown(p.k) && (!isPlanned(p.name) || state.plan);
   const WIP = Object.values(TILES.chunks || {}).some((c) => c.status !== 'hotovo');
 
 
@@ -421,6 +425,20 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     }
     return description;
   };
+  function layerSource(layer, variant) {
+    const description = layer.src(variant);
+    const replacements = state.plan && layer.key === 'c0_0' && TILES.plan?.[variant];
+    if (!replacements?.length) return description;
+    const paths = new Set(replacements);
+    const image = description.Image;
+    const folder = 'tiles/plan/' + variant + '/';
+    const source = versionedSource({ Image: { ...image, Url: folder } });
+    source.getTileUrl = (level, x, y) => {
+      const path = level + '/' + x + '_' + y + '.' + image.Format;
+      return (paths.has(path) ? folder : image.Url) + path + VER;
+    };
+    return source;
+  }
   const add = (opts) => new Promise((res) => viewer.addTiledImage({ ...opts, tileSource: versionedSource(opts.tileSource), success: (e) => res(e.item), error: () => res(null) }));
   const layerOpacity = (l) => (shown(l.key) ? 1 : 0);
   // náhled celé mapy (jeden obrázek ~0,5 MB): ukáže se hned, detailní dlaždice čtverců se doplní pod ním souběžně
@@ -448,12 +466,12 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   async function initLayers() {
     await addPreview(state.season);
     $('loading').hidden = true;
-    await Promise.all(LAYERS.map(async (l) => { l.day = l.base = await add({ tileSource: l.src(state.season), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l) }); }));
+    await Promise.all(LAYERS.map(async (l) => { l.day = l.base = await add({ tileSource: layerSource(l, state.season), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l) }); }));
     reorder();
     // tónování soumraku a noci jen přes pixely mapy (source-atop), jinak byl v noci vidět obdélník kolem mapy
     warmItem = await add({ tileSource: { type: 'image', url: solid(255, 160, 90) }, x: -60, y: -60, width: 200, opacity: 0, compositeOperation: 'source-atop' });
     darkItem = await add({ tileSource: { type: 'image', url: solid(14, 20, 52) }, x: -60, y: -60, width: 200, opacity: 0, compositeOperation: 'source-atop' });
-    for (const l of LAYERS) if (l.src('lights')) l.light = await add({ tileSource: l.src('lights'), x: l.x, y: l.y, width: l.w, opacity: 0, compositeOperation: 'lighter', preload: false });
+    for (const l of LAYERS) await replaceLights(l);
     for (const n of OV.needs || []) {
       const el = document.createElement('div'); el.className = 'pin need'; el.textContent = '📷 ' + n.name; el.title = n.text; n.el = el;
       viewer.addOverlay({ element: el, location: new OpenSeadragon.Point(n.xy[0] / W, n.xy[1] / W), placement: OpenSeadragon.Placement.CENTER, checkResize: false });
@@ -462,7 +480,9 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
       const el = document.createElement('div'); el.className = 'pin'; el.textContent = p.name; p.el = el;
       viewer.addOverlay({ element: el, location: new OpenSeadragon.Point(p.xy[0] / W, p.xy[1] / W), placement: OpenSeadragon.Placement.CENTER, checkResize: false });
     }
-    ready = true; applyVisibility(); applyTime(); loadMini(); tickReal();
+    ready = true;
+    if (planControl?.checked) setPlan(true);
+    applyVisibility(); applyTime(); loadMini(); tickReal();
     viewer.viewport.fitBounds(homeBounds(), true);
     // odkaz na místo: #zima-noc@50.76984,15.05836,2 (zeměpisná šířka, délka, přiblížení = šířka výřezu v km)
     // ...,1 = značka přesně na místě (odkaz z administrace hlášení); jen jedna značka a jeden čekající výběr, i po dalších odkazech
@@ -535,7 +555,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   }
   function applyVisibility() {
     for (const l of LAYERS) if (l.day) l.day.setOpacity(layerOpacity(l));
-    for (const p of OV.places) if (p.el) p.el.hidden = !shown(p.k);
+    for (const p of OV.places) if (p.el) p.el.hidden = !showPlace(p);
     for (const n of OV.needs || []) if (n.el) n.el.hidden = !state.wip;
     document.querySelectorAll('[data-wip]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.wip === '1') === state.wip)));
     if (typeof renderPlaces === 'function') renderPlaces();
@@ -552,24 +572,57 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     setWeather(state.weather);
     if (!ready) return;
     addPreview(s).then(reorder);
-    // každý čtverec drží jako podklad poslední úplně načtenou vrstvu (l.base) a nad ní novou (l.day);
-    // podklad se smaže až po úplném načtení nové, i kdyby to bylo až po posunu mapy. Jinak by v bližším čtverci
-    // zůstala díra a byl by vidět řez zeminou vzdálenějšího. Nejvýš dvě vrstvy na čtverec.
-    LAYERS.forEach((l) => {
-      const gen = l.gen = (l.gen || 0) + 1;
-      viewer.addTiledImage({ tileSource: versionedSource(l.src(s)), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l), success: (e) => {
-        if (gen !== l.gen) { viewer.world.removeItem(e.item); return; }        // mezitím přepnuto jinam: pozdní vrstva pryč
-        if (l.day && l.day !== l.base) viewer.world.removeItem(l.day);        // nedonačtená mezivrstva (podklad zůstává)
-        l.day = e.item; reorder();                                           // hned na správné místo, ne navrch všeho
+    LAYERS.forEach((l) => replaceDay(l, s));
+    loadMini();
+  }
+
+  // Starou kresbu podržet pod novou do úplného načtení viditelných dlaždic.
+  function replaceDay(l, season) {
+    const gen = l.gen = (l.gen || 0) + 1;
+    viewer.addTiledImage({ tileSource: versionedSource(layerSource(l, season)),
+      x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l), success: (e) => {
+        if (gen !== l.gen) { viewer.world.removeItem(e.item); return; }
+        if (l.day && l.day !== l.base) viewer.world.removeItem(l.day);
+        l.day = e.item; reorder();
         const settle = () => {
           if (l.day !== e.item || !e.item.getFullyLoaded()) return;
           if (l.base && l.base !== e.item) viewer.world.removeItem(l.base);
           l.base = e.item; reorder();
         };
         if (e.item.getFullyLoaded()) settle(); else e.item.addHandler('fully-loaded-change', settle);
-      } });
+      }
     });
-    loadMini();
+  }
+
+  async function replaceLights(l) {
+    if (!l.src('lights')) return;
+    const gen = l.lightGen = (l.lightGen || 0) + 1;
+    const item = await add({ tileSource: layerSource(l, 'lights'), x: l.x, y: l.y, width: l.w,
+      opacity: 0, compositeOperation: 'lighter', preload: false });
+    if (!item) return;
+    if (gen !== l.lightGen) { viewer.world.removeItem(item); return; }
+    if (l.light) viewer.world.removeItem(l.light);
+    l.light = item;
+    applyTime();
+  }
+
+  function setPlan(enabled) {
+    if (!TILES.plan || !ready || state.plan === enabled) return;
+    state.plan = enabled;
+    const layer = LAYERS.find(l => l.key === 'c0_0');
+    replaceDay(layer, state.season);
+    replaceLights(layer);
+    if (!enabled) {
+      if (isPlanned(state.sel?.name)) state.sel = null;
+      if (isPlanned(state.hover?.name)) state.hover = null;
+      if (isPlanned($('cardTitle').textContent) && $('cardTitle').textContent !== 'Dornych – probíhající stavba') {
+        $('card').hidden = true;
+      }
+    }
+    applyVisibility();
+  }
+  for (const event of ['change', 'theme-reset']) {
+    planControl?.addEventListener(event, () => setPlan(planControl.checked));
   }
   const snowAllowed = () => state.season === 'autumn' || state.season === 'winter';
   function setWeather(w) {
@@ -628,7 +681,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     return g[r][c] * (1 - tx) * (1 - ty) + g[r][c + 1] * tx * (1 - ty) + g[r + 1][c] * (1 - tx) * ty + g[r + 1][c + 1] * tx * ty;
   };
   const drawThematic = typeof initThematicLayers === 'function'
-    ? initThematicLayers((x, y) => toImg(x, y, gz(x, y)), VER)
+    ? initThematicLayers((x, y) => toImg(x, y, gz(x, y)), VER, showThematicPoint)
     : null;
   // výška mostovky pod bodem (jen když vozidlo jede podél mostu, ne pod ním): overlay.json decks
   const deckZ = (x, y, dx, dy) => {
@@ -694,7 +747,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     let best = null;
     for (const b of grid.get(Math.floor(ix / CELL) + ',' + Math.floor(iy / CELL)) || []) {
       if (ix < b.bb[0] || ix > b.bb[2] || iy < b.bb[1] || iy > b.bb[3]) continue;
-      if (shown(b.k) && inPoly(ix, iy, b.hull) && (!best || b.d < best.d)) best = b;
+      if ((!isPlanned(b.name) || state.plan) && shown(b.k) && inPoly(ix, iy, b.hull) && (!best || b.d < best.d)) best = b;
     }
     return best;
   }
@@ -727,6 +780,14 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     $('card').style.transform = '';
     $('card').hidden = false;
     setReport(`pt:${lat.toFixed(5)},${lon.toFixed(5)}`, title, lon, lat);     // výchozí cíl hlášení = místo, budova ho přepíše
+  }
+  function showThematicPoint(point) {
+    state.sel = state.hover = null;
+    const story = placeByName[point.story];
+    const [lon, lat] = lonlat(...point.xy);
+    const links = new Map([...point.sources, ...(story?.sources || [])].map(link => [link.url, link]));
+    showCard({ title: point.title, text: story?.text, rows: point.rows,
+      lon: story?.lon ?? lon, lat: story?.lat ?? lat, sources: [...links.values()] });
   }
   // hlášení nepřesností: jen když je zapnuté v mesto.json ("hlaseni": true) a běží server z hlaseni/
   const HLASENI = {{HLASENI}};
@@ -829,7 +890,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   var renderPlaces = () => {
     placesUl.replaceChildren();
     for (const p of placesAbc) {
-      if (!shown(p.k)) continue;
+      if (!showPlace(p)) continue;
       const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name;
       b.addEventListener('click', () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); });
       li.appendChild(b); placesUl.appendChild(li);
@@ -838,7 +899,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   renderPlaces();
   const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const index = [];
-  for (const p of OV.places) index.push({ label: p.name, kind: 'místo', k: p.k, n: norm(p.name), go: () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); } });
+  for (const p of OV.places) index.push({ label: p.name, kind: 'místo', k: p.k, planned: p.name === planPlace, n: norm(p.name), go: () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); } });
   for (const s of OV.streets) index.push({ label: s.name, kind: 'ulice', k: s.k, n: norm(s.name), go: () => goTo(s.xy[0], s.xy[1], 0.9) });
   // adresy celé mapy jsou ve zvláštním souboru, načtou se při prvním psaní do hledání
   let addrLoad = null;
@@ -862,7 +923,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     cur = -1;
     if (q.length < 2) { res = []; renderResults(); return; }
     if (!addrLoad) { loadAddr().then(() => e.target.dispatchEvent(new Event('input'))); }
-    const pool = index.filter((r) => shown(r.k)), seenL = new Set();
+    const pool = index.filter((r) => shown(r.k) && (!r.planned || !TILES.plan || state.plan)), seenL = new Set();
     const starts = pool.filter((r) => r.n.startsWith(q)), inside = pool.filter((r) => !r.n.startsWith(q) && r.n.includes(q));
     const order = { 'místo': 0, 'zastávka': 0.5, budova: 1, ulice: 2, adresa: 3 };
     res = [...starts, ...inside].filter((r) => !seenL.has(r.kind + r.label) && seenL.add(r.kind + r.label)).sort((a, b) => (a.n.startsWith(q) === b.n.startsWith(q) ? order[a.kind] - order[b.kind] : 0)).slice(0, 8);
@@ -2269,7 +2330,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     const vp = viewer.viewport;
     const p0 = vp.pixelFromPoint(new OpenSeadragon.Point(0, 0), true), p1 = vp.pixelFromPoint(new OpenSeadragon.Point(1, 0), true);
     const sx = (p1.x - p0.x) / W, ox = p0.x, oy = p0.y;
-    drawThematic?.(sx, ox, oy);
+    drawThematic?.(sx, ox, oy, cw, ch);
     const vis = (ix, iy, m = 40) => { const x = ox + ix * sx, y = oy + iy * sx; return x > -m && y > -m && x < cw + m && y < ch + m; };
     const night = state.night, t = now / 1000, snowy = state.season === 'winter';
     $('map').classList.toggle('far', sx < 0.3);

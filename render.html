@@ -87,7 +87,8 @@ void main(){
   vW = w.xyz; vN = n; vC = c; vA = aw; vUv = uv;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
-const shadowRT = new THREE.WebGLRenderTarget(8192, 8192, { depthTexture: new THREE.DepthTexture(8192, 8192, THREE.FloatType) });
+const shadowSize = PARAMS.shadow === "small" ? 2048 : 8192;
+const shadowRT = new THREE.WebGLRenderTarget(shadowSize, shadowSize, { depthTexture: new THREE.DepthTexture(shadowSize, shadowSize, THREE.FloatType) });
 const allMats = [];
 function mat(frag, extra = {}, side = THREE.FrontSide) {
   const m = new THREE.ShaderMaterial({
