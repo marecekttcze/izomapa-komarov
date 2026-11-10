@@ -1,6 +1,7 @@
 """Z web/app.html a mesto.json vyrobí site/index.html (texty, meta, sitemap).
 Pokud existuje složka obce/*.json, vyrobí pro každou obec i site/index_<obec>.html a site/obce/<obec>/og.jpg."""
 import html, json, os, re, shutil
+from pathlib import Path
 from urllib.parse import urljoin
 from PIL import Image
 import geo
@@ -42,6 +43,54 @@ SABLONA = open('web/app.html', encoding='utf-8').read()
 E = lambda t: html.escape(t or '', quote=True)
 
 
+def postav_vrstvy():
+    path = Path('build/komarov-vrstvy.json')
+    if not path.is_file():
+        raise SystemExit('Chybí datové vrstvy. Spusť python -m nastroje.komarov_vrstvy.')
+    data = json.loads(path.read_text(encoding='utf-8'))
+    shutil.copyfile(path, 'site/tematicke-vrstvy.json')
+    for ext in ('css', 'js'):
+        shutil.copyfile(f'web/tematicke-vrstvy.{ext}', f'site/tematicke-vrstvy.{ext}')
+    groups = {group['id']: group for group in data['groups']}
+    ordered = [groups[key] for key in ('cadastre', 'flood', 'noise')]
+    controls = []
+    sections = []
+    for group in ordered:
+        key, title = E(group['id']), E(group['name'])
+        controls.append(f'<label><input type="checkbox" data-theme="{key}"> {title}</label>')
+        sources = ''.join(
+            f'<li><a href="{E(source["url"])}">{E(source["name"])}</a> · {E(source["date"])}</li>'
+            for source in group['sources']
+        )
+        sections.append(
+            f'<section id="{key}"><h2>{title}</h2><p>{E(group["description"])}</p>'
+            f'<small>{E(group["credit"])} · CC BY</small><ul>{sources}</ul></section>'
+        )
+    page = Path('web/data.html').read_text(encoding='utf-8')
+    folder = Path('site/data')
+    folder.mkdir(exist_ok=True)
+    date = '. '.join(str(int(part)) for part in reversed(data['downloaded'].split('-')))
+    (folder / 'index.html').write_text(page.replace('{{DATE}}', date).replace('{{GROUPS}}', '\n'.join(sections)),
+                                       encoding='utf-8')
+    return {
+        'THEMATIC_CSS': '<link rel="stylesheet" href="tematicke-vrstvy.css">',
+        'THEMATIC_SCRIPT': '<script src="tematicke-vrstvy.js"></script>',
+        'THEMATIC_MAP': '<svg id="thematic-map" aria-hidden="true" style="display:none"></svg>',
+        'THEMATIC_PANEL': (
+            '<div class="thematic-summary"><p class="label">Datové vrstvy</p><a href="./data/">Data a zdroje</a></div>'
+            '<div class="thematic-controls" id="thematic-controls">'
+            + ''.join(controls)
+            + '<div id="thematic-status" role="status"></div>'
+            '<div class="thematic-legend" id="thematic-legend" role="region" aria-label="Legenda" hidden></div></div>'
+        ),
+    }
+
+
+THEMATIC = postav_vrstvy() if MESTO.get('tematicke_vrstvy') else dict.fromkeys(
+    ('THEMATIC_CSS', 'THEMATIC_SCRIPT', 'THEMATIC_MAP', 'THEMATIC_PANEL'), ''
+)
+
+
 def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=False, page_url=None):
     site_url = (M.get('url') or '').rstrip('/')          # plná adresa webu (kvůli og:image a sitemap); prázdné = bez nich
     page_url = page_url or (site_url + '/' if site_url else '')
@@ -68,6 +117,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
         'MHD_ZDROJ': f', jízdní řády MHD © <a href="{E(mhd["zdroj_url"])}" target="_blank" rel="noopener">{E(mhd["zdroj"])}</a>'
                      if mhd.get('gtfs') and mhd.get('zdroj') else '',
     }
+    fill.update(THEMATIC)
     app = re.sub(r'\{\{(\w+)\}\}', lambda m: fill[m.group(1)], SABLONA)
     og = f'''<meta property="og:image" content="{E(obrazek_url)}">
 <meta property="og:url" content="{E(page_url)}">

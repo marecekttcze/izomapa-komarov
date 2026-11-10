@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data mapy · Izometrický Komárov</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #182030; color: #e8ebee; }
+body { margin: 0; }
+main { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+h1, h2, p { margin: 0 0 .7rem; }
+h1 { margin-top: 1.25rem; color: #d0e395; }
+section { background: #222d41; border: 1px solid #465775; padding: 1rem 1.2rem; margin: 1rem 0; }
+a { color: #c1dc8b; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid #ffe183; outline-offset: 3px; }
+ul { margin: .35rem 0 0; padding-left: 1.3rem; }
+li { margin-bottom: .3rem; }
+small { color: #b7c6d9; }
+</style>
+</head>
+<body>
+<main>
+<a href="../">‹ Zpět na mapu</a>
+<h1>Data mapy Komárova</h1>
+<p>Datové vrstvy pokrývají stejný výřez jako izomapa. Tento výřez byl stažen {{DATE}}. Geometrie je oříznutá a zjednodušená pro izometrické zobrazení.</p>
+{{GROUPS}}
+<section>
+<h2>Základní izomapa</h2>
+<p>Budovy, cesty, adresy, voda a zeleň vycházejí z <a href="https://overturemaps.org/">Overture Maps</a> a <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén vychází z <a href="https://registry.opendata.aws/terrain-tiles/">Terrarium</a> a podklady k budovám, střechám a zeleni z <a href="https://geoportal.cuzk.gov.cz/">ČÚZK</a>. Zdroje místopisných příběhů jsou přímo v kartách míst.</p>
+<p>Jízdní řády poskytují <a href="https://kordis-jmk.cz/gtfs/">IDS JMK</a> a <a href="https://portal.cisjr.cz/pub/draha/celostatni/szdc/2026/">CIS JŘ</a>. Letadla využívají <a href="https://adsb.lol/">adsb.lol</a>.</p>
+</section>
+</main>
+</body>
+</html>

@@ -87,5 +87,6 @@
   "doprava": {
     "kraj": "Jihomoravský"
   },
-  "letadla": true
+  "letadla": true,
+  "tematicke_vrstvy": true
 }

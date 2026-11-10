@@ -3,6 +3,7 @@
 <meta name="description" content="{{POPIS}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+{{THEMATIC_CSS}}
 <style>
 /* Layout: mapa přes celou obrazovku; vlevo herní panel s ovládáním, vpravo dole karta a zoom, vlevo dole minimapa.
    Na mobilu: panel jen jako hlavička s tlačítkem Menu, dole lišta s ročními obdobími a dobou dne, karta vyjíždí zespodu. */
@@ -213,7 +214,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 }
 </style>
 
-<div id="map" aria-label="Izometrická pixel-art mapa {{MESTO}}"><div id="osd"></div><canvas id="fx"></canvas></div>
+<div id="map" aria-label="Izometrická pixel-art mapa {{MESTO}}"><div id="osd"></div>{{THEMATIC_MAP}}<canvas id="fx"></canvas></div>
 <div class="loading" id="loading">Načítám mapu…</div>
 
 <button class="fold" id="fold" type="button" aria-controls="panel" aria-expanded="true" aria-label="Zasunout panel" title="Zasunout panel">‹</button>
@@ -234,6 +235,8 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     <input id="q" type="search" placeholder="Ulice, adresa nebo místo" autocomplete="off">
     <ul class="results" id="results"></ul>
   </div>
+
+{{THEMATIC_PANEL}}
 
   <div>
     <p class="label">Zobrazit</p>
@@ -348,6 +351,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 </nav>
 
 <script src="vendor/openseadragon.min.js"></script>
+{{THEMATIC_SCRIPT}}
 <script>
 (async () => {
 
@@ -623,6 +627,9 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     const c = Math.floor(fx), r = Math.floor(fy), tx = fx - c, ty = fy - r;
     return g[r][c] * (1 - tx) * (1 - ty) + g[r][c + 1] * tx * (1 - ty) + g[r + 1][c] * (1 - tx) * ty + g[r + 1][c + 1] * tx * ty;
   };
+  const drawThematic = typeof initThematicLayers === 'function'
+    ? initThematicLayers((x, y) => toImg(x, y, gz(x, y)), VER)
+    : null;
   // výška mostovky pod bodem (jen když vozidlo jede podél mostu, ne pod ním): overlay.json decks
   const deckZ = (x, y, dx, dy) => {
     const dl = Math.hypot(dx, dy) || 1;
@@ -2262,6 +2269,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     const vp = viewer.viewport;
     const p0 = vp.pixelFromPoint(new OpenSeadragon.Point(0, 0), true), p1 = vp.pixelFromPoint(new OpenSeadragon.Point(1, 0), true);
     const sx = (p1.x - p0.x) / W, ox = p0.x, oy = p0.y;
+    drawThematic?.(sx, ox, oy);
     const vis = (ix, iy, m = 40) => { const x = ox + ix * sx, y = oy + iy * sx; return x > -m && y > -m && x < cw + m && y < ch + m; };
     const night = state.night, t = now / 1000, snowy = state.season === 'winter';
     $('map').classList.toggle('far', sx < 0.3);
