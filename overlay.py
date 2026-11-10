@@ -42,7 +42,7 @@ BIG_SHOP = {'supermarket', 'hypermarket', 'department_store', 'discount_store', 
             'furniture_store', 'electronics_store', 'shopping_mall', 'grocery_store', 'food_and_beverage_store', 'fashion_and_apparel_store', 'car_dealer'}
 PLACES_DB = []
 if os.path.exists('data/places.parquet'):
-    _pl = pq.read_table('data/places.parquet').to_pandas()
+    _pl = pq.ParquetFile('data/places.parquet').read().to_pandas()
     for _, r in _pl.iterrows():
         if r.confidence < 0.6 or (isinstance(r.operating_status, str) and r.operating_status != 'open'): continue
         cat = r.basic_category if isinstance(r.basic_category, str) else ''
@@ -55,7 +55,7 @@ AREA_SKIP = {'residential', 'farmland', 'meadow', 'grass', 'allotments', 'villag
 AREAS, _seen = [], set()
 import glob
 for f in sorted(glob.glob('data*/land_use.parquet')):
-    for i, c, n, g in zip(*[pq.read_table(f, columns=['id', 'class', 'names', 'geometry']).to_pandas()[k] for k in ('id', 'class', 'names', 'geometry')]):
+    for i, c, n, g in zip(*[pq.ParquetFile(f).read(columns=['id', 'class', 'names', 'geometry']).to_pandas()[k] for k in ('id', 'class', 'names', 'geometry')]):
         if i in _seen or c in AREA_SKIP or not isinstance(n, dict) or not n.get('primary'): continue
         _seen.add(i)
         g = shapely.from_wkb(g)
@@ -77,7 +77,7 @@ def merge_parts(bs):
     for ps in parts.values():
         hull = MultiPoint([q for b in ps for q in b['ring']]).convex_hull
         out.append({**max(ps, key=lambda b: shapely.geometry.Polygon(b['ring']).area), 'ring': [list(q) for q in hull.exterior.coords[:-1]],
-                    'addr': sorted({a for b in ps for a in b['addr']}), 'base': min(b['base'] for b in ps), 'top': max(b['top'] for b in ps)})
+                    'addr': sorted({a for b in ps for a in b['addr']}), 'base': min(b['base'] for b in ps), 'top': max(b['top'] for b in ps), 'merged': True})
     return out
 
 
@@ -104,6 +104,40 @@ for chunk in chunks:
         pts = [px(x, y, z)[:2] for x, y in ring for z in (b['base'], top)]
         hull = MultiPoint(pts).convex_hull
         if hull.geom_type != 'Polygon': continue
+        sil, fb = [], []
+        roof_geom = None if b.get('merged') else b.get('roof_geometry')
+        for rg, b0, t0 in [(b['ring'], b['base'], b['top'])]:
+            t0 = roof_geom['eave'] if roof_geom else t0 + (0 if b.get('roofboxes') else top - b['top'])
+            lo_ = [px(x, y, b0)[:2] for x, y in rg]; hi_ = [px(x, y, t0)[:2] for x, y in rg]
+            fb.append([[round(x), round(y)] for x, y in lo_])
+            sil += [shapely.geometry.Polygon(lo_), shapely.geometry.Polygon(hi_)]
+            sil += [shapely.geometry.Polygon([lo_[i], lo_[(i + 1) % len(rg)], hi_[(i + 1) % len(rg)], hi_[i]]) for i in range(len(rg))]
+        if roof_geom:
+            # Stejné obdélníky, přesah a výška jako u jednotlivých střešních dílů v render.html.
+            eave = roof_geom['eave']; pitch = math.tan(math.radians(roof_geom.get('pitch', 40))); ov = 0.45
+            for cx_, cy_, angle, length, width in roof_geom['parts']:
+                ca, sa = math.cos(angle), math.sin(angle)
+                def pt(s, t, h):
+                    return px(cx_ + ca * s - sa * t, cy_ + sa * s + ca * t, h)[:2]
+                hl, hw = length / 2 + ov, width / 2 + ov
+                ridge_h = eave + min(width / 2 * pitch, roof_geom['height'] or 7)
+                ridge_len = hl if roof_geom.get('shape', b['roof']) == 'gabled' else max(hl - hw, 0)
+                r0, r1 = pt(-ridge_len, 0, ridge_h), pt(ridge_len, 0, ridge_h)
+                z = eave - ov * pitch
+                c00, c10, c11, c01 = pt(-hl, -hw, z), pt(hl, -hw, z), pt(hl, hw, z), pt(-hl, hw, z)
+                sil += [shapely.geometry.Polygon([c00, c10, r1, r0]), shapely.geometry.Polygon([c11, c01, r0, r1])]
+                if roof_geom.get('shape', b['roof']) == 'gabled':
+                    sil += [shapely.geometry.Polygon([pt(-length / 2, -width / 2, eave), pt(-length / 2, width / 2, eave), pt(-length / 2, 0, ridge_h)]),
+                            shapely.geometry.Polygon([pt(length / 2, -width / 2, eave), pt(length / 2, width / 2, eave), pt(length / 2, 0, ridge_h)])]
+                else:
+                    sil += [shapely.geometry.Polygon([c01, c00, r0]), shapely.geometry.Polygon([c10, c11, r1])]
+        if roof_geom:
+            sil_ = shapely.unary_union([q.buffer(0) for q in sil if q.area > 0])
+            if sil_.geom_type == 'Polygon' and sil_.area > 1:
+                candidate = sil_.simplify(0.6)
+                rounded = shapely.geometry.Polygon([(round(x), round(y)) for x, y in candidate.exterior.coords])
+                if rounded.is_valid and rounded.area > 0: hull = candidate
+        dm = min(px(x, y, b['base'])[2] for x, y in ring)
         cx, cy = ring.mean(axis=0)
         d = px(cx, cy, b['base'])[2]
         church = b['cls'] == 'kostel'
@@ -132,7 +166,7 @@ for chunk in chunks:
         if name: addr_index.append([name, K, cxi, cyi, len(buildings), 'budova'])
         buildings.append({k: v for k, v in {
             'pl': pl,
-            'id': f"{K}:{b['id']}", 'oid': b.get('oid'), 'hull': [[round(x), round(y)] for x, y in list(hull.exterior.coords)[:-1]], 'd': d,
+            'id': f"{K}:{b['id']}", 'oid': b.get('oid'), 'hull': [[round(x), round(y)] for x, y in list(hull.exterior.coords)[:-1]], 'd': d, 'dm': dm, 'fb': fb,
             'name': name, 'text': text, 'cls': b['cls'], 'floors': b['floors'], 'h': None if church else b['h'], 'roof': b['roof'], 'addr': b['addr'],
             'lon': b['lon'], 'lat': b['lat'], 'k': K,
         }.items() if v not in (None, [], '')})
@@ -143,7 +177,8 @@ for chunk in chunks:
     for r in src['roads']:
         p = r['p']
         if len(p) < 2: continue
-        roads.append({'c': r['c'], 'k': K, 'p': [list(px(x, y, z)) for x, y, z in p], 'w': [[x + OFF[0], y + OFF[1]] for x, y, z in p]})
+        roads.append({'c': r['c'], 'k': K, 'p': [list(px(x, y, z)) for x, y, z in p], 'w': [[x + OFF[0], y + OFF[1], round(z, 1)] for x, y, z in p],   # z: auto na mostovce jede ve výšce mostovky
+                       **({'o': r['o']} if r.get('o') else {}), **({'l': r['l']} if r.get('l') else {}), **({'v': r['v']} if r.get('v') else {}), **({'t': r['t']} if r.get('t') else {}), **({'x': 1} if r.get('x') else {}), **({'j': [[q[0], q[1] + OFF[0], q[2] + OFF[1]] for q in r['j']]} if r.get('j') else {})})
 
     gs = np.array(src['ground_small'])[::2, ::2]     # 41 × 41 stačí na dopravu a klikání
     grounds.append({'cx': OFF[0], 'cy': OFF[1], 'g': [[round(v, 1) for v in row] for row in gs.tolist()]})
@@ -162,16 +197,42 @@ for chunk in chunks:
           [shapely.LineString([(x, y) for x, y, _ in l]) for l in src.get('trams', []) + src.get('pistes', []) if len(l) > 1]
     vtrees = []
     if ln_ and T_:
-        hit_ = shapely.STRtree(ln_).query(shapely.points([(t[0], t[1]) for t in T_]), predicate='dwithin', distance=9)
-        vtrees = [[round(T_[i][0] + OFF[0], 1), round(T_[i][1] + OFF[1], 1), round(T_[i][2], 1), round(T_[i][3], 1), T_[i][4]] for i in sorted(set(hit_[0].tolist()))]
-    per_chunk[K] = {'buildings': buildings, 'chimneys': chimneys, 'roads': roads, 'water': water.pop(K), 'pistes': pistes, 'trees': vtrees}
+        # vysoký strom zakryje i silnici daleko za sebou (pohled shora z jihozápadu): bere se strom, který je od cesty blíž než 1,7 × výška
+        _lt = shapely.STRtree(ln_); _pt = shapely.points([(t[0], t[1]) for t in T_])
+        hit_ = _lt.query(_pt, predicate='dwithin', distance=45)
+        _ok = sorted({int(i) for i, k in zip(*hit_) if ln_[k].distance(_pt[i]) < max(9.0, 1.7 * T_[i][3])})
+        vtrees = [[round(T_[i][0] + OFF[0], 2), round(T_[i][1] + OFF[1], 2), round(T_[i][2], 1), T_[i][3], T_[i][4], T_[i][5] if len(T_[i]) > 5 else 0] for i in _ok]   # 2 desetinná místa: prohlížeč podle nich vybere stejnou kresbu stromu jako renderer
+    # svíčky na hrobech (prohlížeč je rozsvítí večer; kolem Dušiček a na Štědrý den skoro na každém hrobě): bod na desce před náhrobkem,
+    # bez těch, které by na obrázku ležely v koruně stromu; [x, y obrázku, náhoda 0–1 pro podíl, barvu a mihotání]
+    svicky = []
+    G_ = sc_['props'].get('grave', [])
+    if G_:
+        TT = [t for t in sc_['trees'] if abs(t[0]) <= HALF + 40 and abs(t[1]) <= HALF + 40]
+        tr_ = shapely.STRtree(shapely.points([(t[0], t[1]) for t in TT])) if TT else None
+        for gi, (gx, gy, gz_, ga, gh, gc) in enumerate(G_):
+            if abs(gx) > HALF or abs(gy) > HALF: continue
+            u = ((gi * 2654435761 + int(abs(gx * 7 + gy * 13))) % 1000) / 1000
+            s_, t_ = (u - 0.5) * 0.5, -0.45
+            cx, cy = gx + math.cos(ga) * s_ - math.sin(ga) * t_, gy + math.sin(ga) * s_ + math.cos(ga) * t_
+            a_, b_, _ = px(cx, cy, gz_ + 0.25)
+            skryta = False
+            if tr_ is not None:
+                for k_ in tr_.query(shapely.Point(cx, cy).buffer(16)):
+                    t = TT[int(k_)]; h_ = t[3]; r_ = h_ * (0.2 if t[4] else 0.32)
+                    ta, tb, _ = px(t[0], t[1], t[2] + h_ * 0.62); ra, rb, _ = px(t[0] + r_, t[1], t[2] + h_ * 0.62)
+                    if (a_ - ta) ** 2 + (b_ - tb) ** 2 < (ra - ta) ** 2 + (rb - tb) ** 2: skryta = True; break
+            if not skryta: svicky.append([round(a_), round(b_), round(u, 3)])
+    per_chunk[K] = {'buildings': buildings, 'chimneys': chimneys, 'roads': roads, 'water': water.pop(K), 'pistes': pistes, 'trees': vtrees, 'svicky': svicky}
 
 
 
 
+OBCE = [json.load(open(f'obce/{f}', encoding='utf-8')) for f in sorted(os.listdir('obce')) if f.endswith('.json')] if os.path.isdir('obce') else []
 # místa s krátkým popisem (fakta z dat + ověřené zdroje)
 # místa s krátkým příběhem: mista.json [{"nazev", "lat", "lon", "text"}, ...] (fakta z ověřených zdrojů)
 PLACES = json.load(open('mista.json', encoding='utf-8')) if os.path.exists('mista.json') else []
+for o in OBCE:
+    PLACES += [{**m, 'obec': m.get('obec') or o.get('nazev')} for m in o.get('mista', [])]
 def gz(x, y):
     for gr in grounds:
         lx, ly = x - gr['cx'], y - gr['cy']
@@ -187,19 +248,23 @@ NEEDS = []     # fotky ke všem dominantám jsou dodané (dřív žluté značky
 places = []
 for place in PLACES:
     name, lat, lon, text = (place[k] for k in ('nazev', 'lat', 'lon', 'text'))
+    obec = place.get('obec')
     x, y = to_local(lon, lat)
     c = chunk_of(float(x), float(y))
     if c not in CKEY: continue
     OFF = (0.0, 0.0)
-    places.append({'name': name, 'text': text, 'sources': place.get('zdroje', []), 'lon': lon, 'lat': lat, 'k': CKEY[c], 'xy': list(px(float(x), float(y), gz(x, y))[:2])})
+    places.append({'name': name, 'text': text, 'sources': place.get('zdroje', []), 'lon': lon, 'lat': lat, 'k': CKEY[c], 'xy': list(px(float(x), float(y), gz(x, y))[:2]), **({'obec': obec} if obec else {})})
 
 cam = {'x0': info['x0'], 'y1': info['y1'], 'mpp': info['mpp'], 'X': list(map(float, CAM_X)), 'Y': list(map(float, CAM_Y)),
        'half': HALF, 'grounds': grounds}
-# vánoční strom na náměstí (zima): mesto.json vanocni_strom = [lat, lon]
-nam = None
-if MESTO.get('vanocni_strom'):
-    _x, _y = to_local(MESTO['vanocni_strom'][1], MESTO['vanocni_strom'][0]); OFF = (0.0, 0.0)
-    nam = list(px(float(_x), float(_y), gz(_x, _y))[:2])
+# vánoční strom na náměstí (zima): mesto.json vanocni_strom = [lat, lon] (příp. více stromů z obce/*.json)
+stromy = []
+for s in [MESTO.get('vanocni_strom')] + [o.get('vanocni_strom') for o in OBCE]:
+    if isinstance(s, list) and len(s) == 2 and all(isinstance(v, (int, float)) for v in s):
+        _x, _y = to_local(s[1], s[0]); OFF = (0.0, 0.0)
+        pt = list(px(float(_x), float(_y), gz(_x, _y))[:2])
+        if pt not in stromy: stromy.append(pt)
+nam = stromy[0] if len(stromy) == 1 else (stromy or None)
 cam.update({'lon0': LON0, 'lat0': LAT0, 'kx': KX, 'ky': KY})
 needs = []
 for name, lat, lon, text in NEEDS:
@@ -210,7 +275,7 @@ for K, v in per_chunk.items():
     json.dump(v, open(f'site/overlay/{K}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 # názvy čtvrtí (Overture divisions: macrohood + obce/osady), zobrazují se jen při oddálení
 districts = []
-_dv = pq.read_table('data_all/division_area.parquet').to_pandas()
+_dv = pq.ParquetFile('data_all/division_area.parquet').read().to_pandas()
 _SKIP = set(MESTO.get('skryte_casti', []))      # názvy částí, které se na mapě nemají ukazovat (náměstí apod.)
 for st, n, g in zip(_dv.subtype, _dv.names, _dv.geometry):
     nm = n.get('primary') if isinstance(n, dict) else None
@@ -219,7 +284,8 @@ for st, n, g in zip(_dv.subtype, _dv.names, _dv.geometry):
     rp = gg.representative_point(); c = chunk_of(rp.x, rp.y)
     if c not in CKEY: continue
     OFF = (0.0, 0.0)
-    nm = nm.replace(MESTO['nazev'] + '-', '')
+    for naz in [MESTO['nazev']] + [o['nazev'] for o in OBCE if o.get('nazev')]:
+        nm = nm.replace(naz + '-', '')
     districts.append({'name': nm, 'xy': list(px(rp.x, rp.y, gz(rp.x, rp.y))[:2]), 'a': round(gg.area / 1e6, 2)})
 print('čtvrtí', len(districts))
 # tramvaje: graf kolejí přes všechny čtverce, linky = nejkratší cesta mezi konečnými (TRAM_LINES), tam a zpět

@@ -101,9 +101,11 @@ ale i tak se může splést, proto fakta před zveřejněním ověřte.
 | [ČÚZK](https://geoportal.cuzk.cz/): DMP 1G | výšky budov a tvar střech (laserové skenování) | CC BY 4.0: uvést „© ČÚZK“ |
 | ČÚZK: ortofoto | kde je les, barvy polí | CC BY 4.0 |
 | ČÚZK: ZABAGED | orná půda, louky, sady | CC BY 4.0 |
+| ČÚZK: RÚIAN (volitelné, `nastroje/ruian.py`) | typy budov a počet podlaží | CC BY 4.0 |
 | [Terrarium](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data) | terén | s uvedením zdroje |
 | jízdní řády GTFS dopravce | MHD | **podmínky konkrétního dopravce si ověřte** |
-| [Open-Meteo](https://open-meteo.com/) (volitelné, `"vitr": true` v `mesto.json`) | skutečný vítr pro kouř z komínů | CC BY 4.0, zdarma jen pro nekomerční použití; prohlížeč návštěvníka se k službě připojuje přímo |
+| [Celostátní sčítání dopravy ŘSD](https://www.rsd.cz/silnice-a-dalnice/scitani-dopravy) (volitelné, `"doprava"` v `mesto.json`) | kolik aut jezdí po které silnici | **podmínky si ověřte**: web ŘSD uvádí CC BY-SA 4.0, u souboru licence není; denní křivka je odhad |
+| [Open-Meteo](https://open-meteo.com/) (volitelné, `"vitr": true` a `"pocasi": true` v `mesto.json`) | skutečný vítr pro kouř z komínů, skutečné počasí v mapě | CC BY 4.0, zdarma jen pro nekomerční použití; prohlížeč návštěvníka se k službě připojuje přímo |
 
 Prohlížeč má zdroje dat v patičce nápovědy, nechte je tam.
 
@@ -115,7 +117,8 @@ Kód je pod licencí **AGPL-3.0** (soubor `LICENSE`). Kdo ho upraví a pustí ja
 ## Co potřebujete
 
 - Mac s Apple Silicon (M1 a novější), nebo PC s grafickou kartou. Bez GPU (v cloudu) to jde taky, ale řádově pomaleji.
-  Na Windows skripty spouštějte v Git Bash (`sh ./setup.sh`, `sh ./postav.sh`).
+  Na Windows skripty spouštějte v Git Bash (`sh ./setup.sh`, `sh ./postav.sh`) a před ručním spuštěním
+  Pythonu (`novy_mesto.py` apod.) nastavte `export PYTHONUTF8=1`.
 - Python 3.9+, Node 18+.
 - Disk: malé město jednotky GB, krajské město desítky GB.
 - Hosting pro statický web. Výsledek je obyčejná složka `site/` s tisíci obrázků, nahrajete ji kamkoli, kde zvládnou
@@ -140,7 +143,8 @@ prep.py         data -> scéna čtverce (budovy, stromy, textury terénu podle r
 render.html     renderer (three.js), render.mjs ho pouští po dlaždicích v Chromiu
 dzi.py          dlaždice -> Deep Zoom pyramidy (WebP) do site/tiles/
 overlay.py      klikací vrstva: obrysy budov, adresy, ulice, místa, doprava
-mhd.py          jízdní řády GTFS -> site/mhd.json
+mhd.py          jízdní řády GTFS -> site/mhd.json (krajské GTFS ořízne na mapu)
+road_route.py   trasy autobusů po silnicích pro GTFS bez shapes.txt (např. IDS JMK)
 hlaseni/        volitelný server: hlášení nepřesností a administrace /admin
 web/app.html    prohlížeč, build_html.py z něj udělá site/index.html
 ```
@@ -165,6 +169,11 @@ přepíše pro jiný hosting.
 Ukládá se jen text hlášení, místo na mapě a otisk (hash) IP adresy kvůli limitu 3 hlášení za hodinu, ne IP samotná.
 Bez `"hlaseni": true` se tlačítko nezobrazí a web zůstane čistě statický.
 
+**Před ostrým provozem nastavte ještě `SALT`:** `npx wrangler secret put SALT` (libovolný dlouhý náhodný řetězec).
+Bez něj se k otisku IP přidává veřejně známá výchozí „sůl“ z kódu a z otisku pak jde IP adresa zpětně dopočítat,
+kdyby databáze unikla. Před spamem chrání jen limit 3 hlášení za hodinu na IP adresu (`worker.js` umí i Cloudflare
+Turnstile přes `TURNSTILE_SECRET`, ale formulář v mapě zatím token neposílá, takže ho nezapínejte).
+
 ## Známé pasti
 
 - **Chyby v OpenStreetMap** se do mapy propíšou: kostel na špatném místě, potok pod domy, rybník jako asfalt.
@@ -186,3 +195,10 @@ rád ji tam zveřejním.
 Budu rád, když v mapě necháte nenápadný odkaz „Vytvořeno nástrojem izomapa“ (je v O projektu a v nápovědě).
 
 Prosím, nepojmenovávejte svoje projekty „Izomapa“ a nepoužívejte domény izomapa.fun a izomapa.cz. Pojmenujte je po svém městě.
+
+## Verze
+
+Izomapa dostává nové verze, když se sejde více hotových vylepšení. Přehled změn
+najdete v [přehledu vydání](https://github.com/adamklatovsky/izomapa/releases).
+Před aktualizací si zálohujte vlastní data a úpravy města; podívejte se do poznámek
+k vydání, zda je potřeba znovu připravit data nebo vyrenderovat mapu.

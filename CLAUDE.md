@@ -7,7 +7,8 @@ jiné město. Komunikuj česky, věcně, a před dlouhými kroky řekni, kolik b
 ## Postup pro nové město
 
 1. **Prostředí:** když chybí `.venv` nebo `node_modules`, spusť `./setup.sh`. Python vždy z `.venv`. Na Windows je to
-   `.venv/Scripts/python` a skripty se pouštějí v Git Bash (`sh ./setup.sh`, `sh ./postav.sh`).
+   `.venv/Scripts/python` a skripty se pouštějí v Git Bash (`sh ./setup.sh`, `sh ./postav.sh`). Python pouštěj
+   s `PYTHONUTF8=1`, jinak na Windows píše výpisy i soubory v cp1250 (padá na `²`, rozbije češtinu v JSON pro web).
 2. **Založení:** `.venv/bin/python novy_mesto.py "Název"` (víceslovné nebo nejednoznačné názvy: `--dotaz "Název, okres X"`).
    Vypíše počet čtverců 2,3 × 2,3 km. Řekni uživateli, kolik to je a jak dlouho to potrvá (orientačně: stažení
    10–30 min, render 5–10 min na čtverec na Macu s Apple Silicon). U velkého města nabídni nejdřív centrum:
@@ -16,15 +17,28 @@ jiné město. Komunikuj česky, věcně, a před dlouhými kroky řekni, kolik b
    `podtitul` a `popis`. Vánoční strom: `vanocni_strom: [lat, lon]` hlavního náměstí.
    **MHD:** zeptej se uživatele: „Chceš v mapě i jezdící MHD podle jízdních řádů?“ Když ano, najdi sám, jestli má
    dopravce města vlastní veřejné GTFS, nebo je město v krajském systému, a doplň `mhd.gtfs` (URL zipu), `mhd.zdroj`
-   (název dopravce) a `mhd.zdroj_url`. Upozorni ho, ať si ověří podmínky dopravce, a po stavbě ať trasy projde v mapě
+   (název dopravce) a `mhd.zdroj_url`. Krajské GTFS (IDS JMK, KORDIS) jde taky: `mhd.py` vezme jen autobusy, trolejbusy
+   a tramvaje přes mapu, a když GTFS nemá `shapes.txt`, trasy dopočítá po silnicích (`road_route.py`). Upozorni ho, ať si ověří podmínky dopravce, a po stavbě ať trasy projde v mapě
    (vozidla jedou po silnicích, nestojí, nejezdí přes domy). Vlaky do mapy nepatří.
    Prohlížeč kreslí tramvaj jako tmavě červenou T3 a autobus bílý (`drawVehicle` ve `web/app.html`). Když má město
    trolejbusy, nebo jiné barvy vozidel, nabídni, že dokreslíš vlastní model (trolejbus se sběrači, tramvaj nebo autobus
    v barvách místního dopravce). Podklad jsou uživatelovy fotky nebo volně licencované fotky z Wikimedia Commons.
+   **Zvířata:** zeptej se: „Jsou ve městě nebo kolem něj pastviny se zvířaty (krávy, koně, obora se srnkami)? Když ano,
+   kde přesně?“ Uživatel může popsat místo (název louky, statku, ulice), poslat odkaz z Mapy.cz nebo Google Maps, nebo
+   souřadnice. Ty z toho vezmi střed pastviny, ověř ho na ortofotu a zapiš stádo do `assets/upresneni.json` (`stada`,
+   viz Stáda zvířat níže), zeptej se i na druh a přibližný počet. Zvířata jsou v dlaždicích, takže je zapiš před stavbou
+   (později je potřeba nový render dotčeného čtverce).
+   **Potoky:** zeptej se: „Chceš na mapě kreslit i potoky?“ Řeky se kreslí vždy, potoky jen s `"potoky": true`
+   v `mesto.json`. Hodí se hlavně pro menší obce, kde je potok dominantou. Ve velkém městě často vedou pod zemí a mohly
+   by se kreslit přes silnice a parkoviště (schovají se jen pod budovami); na velkém městě to zatím není vyzkoušené.
+   **Letadla:** zeptej se: „Chceš na mapě skutečná letadla nad městem?“ Výchozí je vypnuto, zapíná je `"letadla": true`
+   v `mesto.json`. Řekni mu, že fungují jen na Cloudflare (prostředník `functions/api/flights.js`, ptá se za všechny
+   návštěvníky jednou za 15 s) a že nad malým městem letadlo proletí jen občas.
 4. **Stavba:** `./postav.sh` (spouštěj na pozadí, běží dlouho). Kroky, které už mají výsledek, přeskakuje.
 5. **Kontrola:** `python compose.py summer 8` udělá `build/nahled_summer.png`. Prohlédni si ho (švy mezi čtverci,
    prázdná místa, divné barvy) a pošli uživateli. Pak `npm run nahled` a mapa běží na http://localhost:8000.
 6. **Doladění s uživatelem** (níže). Po každé úpravě: `./postav.sh render` (jen scény, render a web).
+   Render běží souběžně po několika čtvercích (`render_par.sh`, počet podle paměti: na čtverec ~4 GB a 3 jádra, nejvýš 4). Na slabším počítači nebo při potížích `./render_par.sh 1` = po jednom; jen vybrané čtverce `./render_par.sh 2 "0,0 1,0"`.
 7. **Řekni uživateli na rovinu**, že mapu musí projít a porovnat se skutečností (data i ty se můžete mýlit),
    hlavně fakta v příbězích míst, než ji zveřejní. Kredit „Vytvořeno nástrojem izomapa“ v prohlížeči nech, pokud ho
    uživatel výslovně nechce odstranit.
@@ -45,17 +59,31 @@ Automaticky z dat vyjde celé město. Ručně je potřeba:
     `win` styl oken, `face` [lat, lon] bodu, ke kterému je průčelí (náměstí),
   - `towers` [{`at` front/back/c/n/s/e/w…, `side` posun podél průčelí, `w`, `h`, `top` spire/helm/tiered/dome/pyramid/cone/none,
     `to` výška špičky, `tc` barva, `clock`, `round`, `stone`, `ruin`}], `chimneys`, `blocks` (nástavby), `canopy`, `skylights`,
-  - `lm` vlastní model z `render.html` (`radnice` je ukázka, jak model napsat),
+  - `lm` vlastní model: specifické modely pro dané město nepiš do `render.html`, ale do `assets/custom_models.js` (ukázka v `priklady/custom_models.js`), v `dominanty.json` pak stačí `spec: {"lm": "nazev_modelu"}`.
   - `only`: samostatná stavba bez budovy v datech (zřícenina, rozhledna).
   Napárování na budovu: bod uvnitř půdorysu, jinak největší budova do 25 m (`match_doms` v `prep.py`).
   Ukázka je v `priklady/dominanty.json`.
+- **Vlastní kód a lokální úpravy města nepatří do sdíleného `prep.py` ani `render.html`!** Pro specifické úpravy terénu, hřbitovů a rekvizit použij `assets/custom_prep.py` (fáze `HOOK` `terrain` / `cemetery` / `props`, ukázka v `priklady/custom_prep.py`). Pro specifické 3D modely použij `assets/custom_models.js`. Oba soubory jsou v `.gitignore` a načítají se automaticky, takže hlavní kód zůstává čistý pro upstream git.
 - **Příběhy míst** → `mista.json`: `[{"nazev", "lat", "lon", "text"}]`. Texty piš jen z ověřených zdrojů (web obce,
   Památkový katalog, Wikipedie s odkazem). Když si nejsi jistý, zeptej se uživatele. Nic si nevymýšlej.
   Ukázka je v `priklady/mista.json`.
 - **Chyby v datech:** špatná výška → zkontroluj `build/dmp_kontrola.csv`; chybějící nebo nesmyslná budova → nejlepší
   je opravit ji v OpenStreetMap (a za pár týdnů se propíše do Overture), jinak pravidlo v `prep.py`.
+- **Vlaky:** `"vlak"` v `mesto.json` vybírá model z katalogu `TRAINS` ve `web/app.html`: `regiopanter`, `regioshark`, `regionova`, `vuz810`, `cityelefant`, `rychlik`. Buď text, nebo `{"vychozi": "regionova", "linky": {"číslo linky": "rychlik"}}`, když na mapě jezdí víc druhů. Bez této volby se vlaky nekreslí, potřebují tvary tras v GTFS. Výchozí model je `regionova`. Nový model je jeden řádek v katalogu.
+- **Barvy střech:** `.venv/bin/python nastroje/strechy.py` (ortofoto po 0,4 m/px, 7 km čtverec ~10 min) vyrobí `assets/strechy_orto.json`, `prep.py` je pak použije u všech budov místo náhodných. Dominanty mají přednost.
+- **Zeleň na zpevněných plochách:** po `nastroje/strechy.py` spusť `nastroje/povrchy.py` (`build/zelen_maska.png`). Zpevněné a průmyslové plochy, které jsou na ortofotu zelené, se změní na trávu a náměstí, které je z více než poloviny zelené, na park se stromy.
+- **Ruční povrchy** → `assets/upresneni.json`: `"plochy": [{"k": "plaza", "q": [[lat, lon], …]}]` (třídy `plaza`, `plaza2`, `deck`, `park`; kreslí se přes cesty). Stromy podle ortofota: `assets/oblasti.json`, `{"název": {"poly": [[lat, lon], …], "trees": [[lat, lon, výška, jehličnan]], "b": {}, "b_auto": {}, "skryt": true}}` (náhodné stromy v polygonu zmizí, `skryt` zachová pořadí ostatních, takže se nemění jejich barvy ani švy).
+- **Směr hřebene:** `.venv/bin/python nastroje/hrebeny.py` (po `dmp_fetch.py`) zapíše do `assets/hrebeny.json` jen jisté případy, kde laser ukazuje hřeben podél kratší strany.
+- **Hustota aut (volitelné):** `.venv/bin/python nastroje/scitani.py` a v `mesto.json` `"doprava": {"kraj": "Název kraje"}`. Volitelně `"useky": {"číslo silnice": ["úsek sčítání", …]}` vybere přesné úseky, jinak se bere medián silnice v kraji. Počet aut na mapě je ilustrace poměrů, ne skutečný počet. Na silnici jezdí 40 % špičkové hustoty (`CAR_DENS` v `web/app.html`), na telefonu, při pomalém připojení a v úsporném režimu z toho jen třetina. Pojistka pro velká města: na celé mapě nejvýš 1 000 aut, na slabších zařízeních 300 (`MAX_CARS`). Rampy (`subclass` link) mají pětinu intenzity a nejvýš 50 km/h. Druhy vozidel (`VTYP` v `web/app.html`): asi desetina osobních jsou dodávky, z nákladních (podíl ze sčítání) zhruba polovina kamiony s návěsem, ve vedlejších ulicích ve dne popeláři a výjimečně traktor.
+- **Typy budov (jen Česko):** `.venv/bin/python nastroje/ruian.py` vyrobí `assets/ruian_budovy.json` (způsob využití a podlaží z veřejné služby RÚIAN). `prep.py` jím doplní jen prázdný nebo obecný typ a podlaží tam, kde není laser. Třída `apartments` znamená plochou střechu, proto ji dostane jen budova, u které plochou střechu potvrdí laser. Po změně je potřeba nový render.
+- **Komíny, věže, nádrže, potrubí:** `.venv/bin/python nastroje/kominy.py` vyrobí `assets/kominy.json` a `assets/potrubi.json` z OSM (výška z tagu `height`). Komín od 100 m dostane výstražné pruhy. Vzhled jednoho komína: `assets/upresneni.json`, `"kominy": [{"lat", "lon", "wc": barva, "pr": 0}]`. Po změně je potřeba nový render dotčených čtverců.
+- **Železniční přejezdy (volitelné):** `.venv/bin/python nastroje/prejezdy.py` vyrobí `assets/prejezdy.json` z OSM (`railway=level_crossing`), `prep.py` je přiřadí silnicím, které tam kříží kolej. Přejezd se zavře asi 25 s před příjezdem vlaku podle jízdních řádů a otevře, až projede poslední vůz; auta před ním čekají ve frontě. Bez souboru nebo bez vlaků v MHD auta nečekají. Render není potřeba, stačí `prep.py`, `overlay.py` a `build_html.py`.
+- **Letadla (volitelné, výchozí vypnuto):** `"letadla": true` v `mesto.json` zobrazí v prohlížeči letadla v úrovni mraků (menší sportovní letadla) a nad nimi (dopravní proudová letadla). Polohy stahuje každých 20 s z `api/flights` v okruhu města, s plynulou interpolací pohybu. Prohlížeč se na adsb.lol ani OpenSky přímo nedostane (CORS), proto data z adsb.lol (ODbL, bez klíče) podává prostředník `functions/api/flights.js` s 15s cache pro všechny návštěvníky. Na Cloudflare Pages se nasadí sám, když se `wrangler pages deploy site` spouští z kořene repa; s workerem z `hlaseni/` ho obslouží worker. U proudových letadel kreslí kondenzační čáry unášené větrem, vrhá stín na terén a v noci bliká pozičními a výstražnými světly. Kliknutím na letadlo se zapne jeho plynulé sledování kamerou. Bez prostředníka (jiný statický hosting) se letadla nekreslí a prohlížeč se po první odpovědi 404 přestane ptát. Vymyšlená letadla mapa neukazuje.
+- **Vlaky z celostátního jízdního řádu (volitelné):** když GTFS vlaky nemá, stáhni ZIP s CZPTT XML z portal.cisjr.cz do `build/vlaky/JR<rok>.zip` a pusť `.venv/bin/python nastroje/vlaky_vyber.py` a `.venv/bin/python nastroje/vlaky.py`. V `mesto.json` musí být volba `"vlak"`, části názvů stanic na mapě v `"vlaky_stanice": ["Olomouc", "Velká Bystřice"]` (výchozí je název města). `mhd.py` je přidá k ostatním spojům. Před zveřejněním ověř podmínky užití dat.
 - **Les a pole:** maska lesa z ortofota (`nastroje/les.py`), pole ze ZABAGED (`nastroje/zabaged.py`, `nastroje/pole.py`).
   Když les nesedí, uprav prahy barev v `nastroje/les.py` a ověř na `build/orto_cele.jpg`.
+- **Potoky, ruční mosty a drobné stavby:** potoky jen s `"potoky": true` v `mesto.json` (schovají se pod budovami). V `assets/upresneni.json`: `"bridges": [{"line": [[lat, lon], …], "w": 2.5, "h": 1.2}]` (lávka), `"bridge_min"` (nejkratší most, výchozí 8 m), `"custom_bld": [{"id", "poly": [[lat, lon], …], "h"}]` (drobná stavba), `"cemetery"` (rozteče hrobů a kolik stromů zůstane). Po změně je potřeba `prep.py` a nový render.
+- **Stáda zvířat (krávy, koně, srnky):** `assets/upresneni.json`, `"stada": [{"typ": "kravy"|"kone"|"srnky", "lat": ..., "lon": ..., "pocet": 10, "radius": 35}]`. Stádo se chová podle ročního období a denní doby (v zimě/sněhu a v noci/tmě se semkne do těsného hloučku, na podzim/v dešti drží skupinky, v létě a na jaře se pase po celé ploše pastviny; na jaře se u matek objevují novorozená mláďata – telata, hříbata, srnčata).
 
 Rychlá kontrola jednoho místa bez celého čtverce:
 `python prep.py data_c0_-1 0,-1` a `node render.mjs mpp=0.2 dir=build/c0_-1 out=build/test season=summer alpha=1 "tiles=7_3;7_4"`.
@@ -64,6 +92,9 @@ Ukazuj uživateli výřezy před a po.
 - **Hlášení nepřesností** (volitelné): `"hlaseni": true` v `mesto.json` zobrazí v kartě tlačítko a `build_html.py`
   zkopíruje `hlaseni/admin.html` do `site/`. Potřebuje server z `hlaseni/` (Cloudflare Worker + D1, návod v README).
   Nabídni to, až bude mapa veřejně; nasazení a heslo dělá uživatel sám. Jiný hosting = přepsat `hlaseni/worker.js`.
+  Při nasazení uživateli řekni, ať nastaví i tajný `SALT` (`npx wrangler secret put SALT`, dlouhý náhodný řetězec):
+  bez něj se otisk IP počítá s veřejnou výchozí solí a z uniklé databáze jde IP dopočítat. `TURNSTILE_SECRET` nezapínej,
+  formulář v mapě neposílá token a všechna hlášení by pak selhala.
 
 ## Pravidla
 
@@ -99,6 +130,6 @@ Ukazuj uživateli výřezy před a po.
 - `dzi.py`: paleta a Deep Zoom pyramidy (WebP). `compose.py`: složený náhled. `preview.py`: rychlý náhled pro web.
 - `overlay.py`: klikací vrstva (obrys budovy = konvexní obal půdorysu dole a nahoře). Po úpravě budov vždy spustit
   a obrys zkontrolovat v prohlížeči.
-- `build_html.py` vyrobí i `site/og.jpg` (náhled pro sdílení, výřez středu), když je v `mesto.json` vyplněné `url`; vlastní `site/og.jpg` nepřepíše.
+- `build_html.py` vyrobí i `site/og.jpg` (náhled pro sdílení, výřez středu), když je v `mesto.json` vyplněné `url`; vlastní `site/og.jpg` nepřepíše. Pokud existuje složka `obce/*.json` (více obcí v jedné mapě), vyrobí pro každou obec i `site/index_<obec>.html` a `site/obce/<obec>/og.jpg` s vlastním výchozím pohledem (`"pohled": [lat, lon, km]`, volitelně `"domu_celek": true`) a texty.
 - `web/app.html`: prohlížeč (OpenSeadragon + animovaná vrstva: auta, MHD, lyžaři, kouř, počasí). Texty `{{…}}`
-  doplní `build_html.py` z `mesto.json`.
+  doplní `build_html.py` z `mesto.json` (příp. `obce/<obec>.json`).

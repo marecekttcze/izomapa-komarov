@@ -73,5 +73,19 @@
     "Vlněna – budova I, konzola",
     "Dornych – plánovaná podoba",
     "Dornych – polozastřešená plaza (plán)"
-  ]
+  ],
+  "potoky": true,
+  "vlak": {
+    "vychozi": "rychlik",
+    "linky": {}
+  },
+  "vlaky_stanice": [
+    "Brno",
+    "Modřice",
+    "Chrlice"
+  ],
+  "doprava": {
+    "kraj": "Jihomoravský"
+  },
+  "letadla": true
 }
