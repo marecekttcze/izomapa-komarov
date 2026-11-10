@@ -97,7 +97,7 @@ def serves_version(port, version):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--no-browser', action='store_true')
-    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--port', type=int, default=8766)
     options = parser.parse_args()
     release = release_folder(pathlib.Path(__file__).resolve().parent)
     site = release / 'site'

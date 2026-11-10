@@ -10,6 +10,7 @@ Vydání navazuje na původní izomapu `98c4421` a místní revizi `9f4268b`.
 - Legenda zobrazuje barvy a vysvětlivky právě zapnutých vrstev. Odkaz **Data a zdroje** vede na stránku s původními datovými sadami, daty a licencemi. Nové vrstvy jsou po otevření vypnuté a po zapnutí se čtou z místního vydání.
 - Zachované ruční modely, mosty, střechy, popisky a 23 místopisných karet používají původních 800 dlaždic a původní mapové podklady včetně jízdních řádů. V prohlížeči ověřeny přepínače, legenda, přiblížení, návrat ze stránky Data a příběh kostela sv. Jiljí.
 - Vrstvy jsou oříznuté na dva stávající výřezy a pro zobrazení zjednodušené. Hluk je dlouhodobý model. Záplavová vrstva ukazuje vymezená území, nikoli aktuální stav vody.
+- Oba spouštěče otevírají nové vydání na stálé místní adrese `http://127.0.0.1:8766/`. Původní port 8765 používají starší procesy.
 - Pro novou kopii městských dat spusť `python -m nastroje.komarov_vrstvy` a potom `python build_html.py`. Hotová data jsou ve vydání dostupná i bez připojení k městskému katalogu.
 
 ## 10. 11. 2026 – oprava spuštění
