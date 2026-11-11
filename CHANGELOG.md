@@ -1,5 +1,15 @@
 # Izomapa Komárova – přehled změn
 
+## 11. 11. 2026 – pohyb zvířat, počasí a ovládání mapy
+
+- **Datové vrstvy** jsou pod tlačítkem vedle vyhledávání. Panel je po otevření mapy sbalený. Zapnuté vrstvy při sbalení zůstávají zobrazené. V panelu je legenda a odkaz na zdroje.
+- **Počasí** má vlastní tlačítko. Přehled ukazuje modelovou teplotu, pocitovou teplotu, vítr a jeho směr, srážky, vlhkost a čas údaje. Odkaz otevírá podrobnosti pro souřadnice mapy. Ruční volby počasí pro vzhled mapy jsou dostupné pod názvem Vzhled počasí. [Open-Meteo](https://open-meteo.com/en/docs)
+- **Jižanský dvorek** je součástí běžného pohledu při přiblížení. Devět skupin zastupuje 31 figurek, které se pomalu pohybují ve vymezené části dvorku. Kliknutím se otevře karta druhu. Při zapnutém omezení pohybu v prohlížeči jsou figurky statické. Počet a polohy jsou ilustrační. [Jižanský dvorek](https://biotopbrno.cz/jizansky-dvorek.php)
+- **Původní izomapa** byla sloučena po revizi [3ffc9ab](https://github.com/adamklatovsky/izomapa/commit/3ffc9aba2feaeed37a4b706f6bedc84001c7277f). Přibylo přidání mapy na plochu z nabídky nápovědy, plynulejší posun vozidel a jejich popisky nad vozidly, úspornější noční kreslení, vylepšené mobilní ovládání a rychlejší tvorba dlaždic s kontrolou nedokončeného renderu.
+- **Kontrola vydání** porovnala všech 860 dlaždic, obě zdrojové scény, vyhledávání, MHD a původní místní popisky. V prohlížeči prošly nové panely na počítači i mobilu, zvířata, karty míst a přepínání denní a noční podoby Dornychu.
+
+Při další aktualizaci se vychází z větve `komarov-lokalni`. Nová revize původní izomapy se slučuje s touto větví. Před přepnutím vydání se porovnají zdrojové scény, dlaždice a místní data s posledním vydáním a ověří se mapa v prohlížeči. Změny se zapisují sem a ukládají do soukromého repozitáře.
+
 ## 11. 11. 2026 – stavby, památky a místní život
 
 Vydání navazuje na místní revizi `5415776` a původní izomapu [98c4421](https://github.com/adamklatovsky/izomapa/commit/98c4421fd2fad0ae5ed2d53d63afb244c1592d7a).

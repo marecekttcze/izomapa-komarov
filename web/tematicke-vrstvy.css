@@ -3,7 +3,7 @@
 .thematic-line, .thematic-dashed { fill: none; stroke: var(--band-color); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .thematic-dashed { stroke-dasharray: 5px 4px; }
 .thematic-outline { stroke: #20223b; stroke-width: 4px; }
-.thematic-summary { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.thematic-summary { margin-bottom: 5px; }
 .thematic-summary a { color: var(--grass); font-family: system-ui, sans-serif; font-size: .8rem; }
 .thematic-controls label { display: flex; align-items: center; gap: 8px; min-height: 29px; font-size: .88rem; cursor: pointer; }
 .thematic-controls input { width: 16px; height: 16px; accent-color: var(--grass); }
@@ -44,7 +44,12 @@
 #thematic-event-list { padding: 0; margin: 4px 0; max-height: 220px; overflow: auto; list-style: none; }
 #thematic-event-list button { text-align: left; width: 100%; background: none; border: 0; color: #fff0c2; padding: 5px 2px; cursor: pointer; }
 #thematic-event-list button:hover { text-decoration: underline; }
-.thematic-pin.thematic-animal { height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; transform: translate(-50%, -90%); }
-.thematic-pin.thematic-animal svg { display: block; width: 100%; height: auto; stroke: none; filter: drop-shadow(1px 1px 0 #24252380); }
+#farm-animals { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.farm-animal {
+  position: absolute; top: 0; left: 0; pointer-events: auto; cursor: pointer;
+  background: none; border: 0; padding: 0; border-radius: 3px;
+}
+.farm-animal:hover, .farm-animal:focus-visible { outline: 1px dashed #fff4be; outline-offset: 2px; }
+.farm-animal svg { display: block; width: 100%; height: auto; filter: drop-shadow(1px 1px 0 #24252380); }
 
 #thematic-map.both-projects .thematic-dornych-construction { fill-opacity: .16; }

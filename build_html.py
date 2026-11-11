@@ -40,6 +40,31 @@ os.makedirs('site/vendor', exist_ok=True)
 shutil.copyfile(os.path.join(vendor, 'build/openseadragon/openseadragon.min.js'), 'site/vendor/openseadragon.min.js')
 shutil.copyfile(os.path.join(vendor, 'LICENSE.txt'), 'site/vendor/LICENSE-openseadragon.txt')
 SABLONA = open('web/app.html', encoding='utf-8').read()
+
+
+def ikony_a_manifest(M):
+    """ikona (izometrická kostka), ikony pro přidání na plochu a manifest: mapu jde přidat na plochu jako aplikaci"""
+    from PIL import ImageDraw
+    os.makedirs('site', exist_ok=True)
+    tvar = [('#6fa84a', [(36, 15), (61, 27.5), (36, 40), (11, 27.5)]), ('#8a6242', [(11, 27.5), (36, 40), (36, 63), (11, 50.5)]),
+            ('#684832', [(36, 40), (61, 27.5), (61, 50.5), (36, 63)])]
+    def ikona(size, maskable, out):
+        S = size * 4; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        if maskable: d.rectangle([0, 0, S, S], fill='#1b2333'); k = S / 72 * 0.72; o = S * 0.14   # maskable: obsah v bezpečné zóně
+        else: d.rounded_rectangle([0, 0, S - 1, S - 1], radius=S * 10 / 72, fill='#1b2333'); k = S / 72; o = 0
+        for barva, body in tvar: d.polygon([(o + x * k, o + y * k) for x, y in body], fill=barva)
+        im.resize((size, size), Image.LANCZOS).save(out, optimize=True)
+    if not os.path.exists('site/favicon.svg'):            # vlastní ikony města se nepřepisují
+        open('site/favicon.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="10" fill="#1b2333"/>'
+                                            + ''.join(f'<path d="M{"L".join(f"{x} {y}" for x, y in b)}z" fill="{c}"/>' for c, b in tvar) + '</svg>')
+    for size, maskable, out in [(180, False, 'apple-touch-icon.png'), (192, False, 'icon-192.png'), (512, False, 'icon-512.png'),
+                                (192, True, 'icon-maskable-192.png'), (512, True, 'icon-maskable-512.png')]:
+        if not os.path.exists(f'site/{out}'): ikona(size, maskable, f'site/{out}')
+    json.dump({'name': M['titulek'], 'short_name': M['nazev'], 'description': M['popis'], 'lang': 'cs', 'start_url': './', 'scope': './',
+               'display': 'standalone', 'orientation': 'any', 'background_color': '#1b2333', 'theme_color': '#1b2333',
+               'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png'} for s in (192, 512)]
+                        + [{'src': f'icon-maskable-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png', 'purpose': 'maskable'} for s in (192, 512)]},
+              open('site/manifest.webmanifest', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 E = lambda t: html.escape(t or '', quote=True)
 
 
@@ -48,10 +73,13 @@ def postav_vrstvy():
     if not path.is_file():
         raise SystemExit('Chybí datové vrstvy. Spusť python -m nastroje.komarov_vrstvy.')
     data = json.loads(path.read_text(encoding='utf-8'))
+    farm = None
     if Path('assets/komarov-mistni.json').is_file():
         from nastroje.komarov_mistni import local_groups
-        groups, town = local_groups(Path('site'))
+        groups, town, farm = local_groups(Path('site'))
         data['groups'].extend(groups)
+        Path('site/zvirata-dvorek.json').write_text(
+            json.dumps(farm['markers'], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         data['town'] = town
     Path('site/tematicke-vrstvy.json').write_text(
         json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
@@ -59,14 +87,15 @@ def postav_vrstvy():
         shutil.copyfile(f'web/tematicke-vrstvy.{ext}', f'site/tematicke-vrstvy.{ext}')
     shutil.copyfile('web/komarov-zvirata.js', 'site/komarov-zvirata.js')
     groups = {group['id']: group for group in data['groups']}
-    keys = ('cadastre', 'flood', 'noise', 'heritage', 'art', 'projects', 'planned', 'events', 'gastro', 'farm')
+    keys = ('cadastre', 'flood', 'noise', 'heritage', 'art', 'projects', 'planned', 'events', 'gastro')
     ordered = [groups[key] for key in keys if key in groups]
     controls = []
     sections = []
     for group in ordered:
         key, title = E(group['id']), E(group['name'])
-        checked = ' checked' if key == 'farm' else ''
-        controls.append(f'<label><input type="checkbox" data-theme="{key}"{checked}> {title}</label>')
+        controls.append(f'<label><input type="checkbox" data-theme="{key}"> {title}</label>')
+    for group in ordered + ([farm] if farm else []):
+        key, title = E(group['id']), E(group['name'])
         sources = ''.join(
             f'<li><a href="{E(source["url"])}">{E(source["name"])}</a> · {E(source["date"])}</li>'
             for source in group['sources']
@@ -87,21 +116,25 @@ def postav_vrstvy():
         'THEMATIC_CSS': '<link rel="stylesheet" href="tematicke-vrstvy.css">',
         'THEMATIC_SCRIPT': '<script src="komarov-zvirata.js"></script><script src="tematicke-vrstvy.js"></script>',
         'THEMATIC_MAP': ('<svg id="thematic-map" aria-hidden="true" style="display:none"></svg>'
-                         '<div id="thematic-markers" role="group" aria-label="Body datových vrstev"></div>'),
+                         '<div id="thematic-markers" role="group" aria-label="Body datových vrstev"></div>'
+                         + ('<div id="farm-animals" role="group" aria-label="Zvířata na Jižanském dvorku"></div>' if farm else '')),
+        'THEMATIC_BUTTON': ('<button class="px-btn" type="button" data-map-panel aria-controls="thematic-panel" '
+                            'aria-expanded="false">Datové vrstvy</button>'),
         'THEMATIC_PANEL': (
-            '<div class="thematic-summary"><p class="label">Datové vrstvy</p><a href="./data/">Data a zdroje</a></div>'
+            '<section id="thematic-panel" class="map-tool-panel" aria-label="Datové vrstvy" hidden>'
+            '<div class="thematic-summary"><a href="./data/">Data a zdroje ↗</a></div>'
             '<div class="thematic-controls" id="thematic-controls">'
             + ''.join(controls)
             + '<div id="thematic-status" role="status"></div>'
             '<details id="thematic-events" hidden><summary>Nejbližší akce v mapě</summary>'
             '<p id="thematic-events-status"></p><ul id="thematic-event-list"></ul></details>'
-            '<div class="thematic-legend" id="thematic-legend" role="region" aria-label="Legenda" hidden></div></div>'
+            '<div class="thematic-legend" id="thematic-legend" role="region" aria-label="Legenda" hidden></div></div></section>'
         ),
     }
 
 
 THEMATIC = postav_vrstvy() if MESTO.get('tematicke_vrstvy') else dict.fromkeys(
-    ('THEMATIC_CSS', 'THEMATIC_SCRIPT', 'THEMATIC_MAP', 'THEMATIC_PANEL'), ''
+    ('THEMATIC_CSS', 'THEMATIC_SCRIPT', 'THEMATIC_MAP', 'THEMATIC_BUTTON', 'THEMATIC_PANEL'), ''
 )
 
 
@@ -149,6 +182,11 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2333">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="{E(M['nazev'])}">
 <meta property="og:title" content="{E(M['titulek'])}">
 <meta property="og:description" content="{E(M['popis'])}">
 <meta property="og:type" content="website">
@@ -168,6 +206,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
         og_obrazek(og_out, latlon=latlon); print(og_out)
 
 
+ikony_a_manifest(MESTO)
 postav_stranku(MESTO)
 SITE_URL = (MESTO.get('url') or '').rstrip('/')
 open('site/robots.txt', 'w').write('User-agent: *\nAllow: /\n' + (f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))

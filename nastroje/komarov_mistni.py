@@ -152,11 +152,15 @@ def local_groups(site):
          'sources': links(('Nabídka nebo profil provozovny', place['url']))}
         for place in editorial['gastro']
     ]
+    # Posuny v metrech od středu skupiny. Každá figurka se drží ve svém výběhu.
+    offsets = [(0, 0), (4, -4), (-5, 3), (7, 4), (-6, -5), (0, 8), (1, -9)]
+    pig_offsets = [(0, 0), (-4, 5), (-5, 3)]
     farm = [
         {'title': species, 'xy': xy(at, camera), 'text': description, 'sprite': sprite,
-         'rows': [['Místo', 'Jižanský dvorek'], ['Rozmístění', 'Ilustrační poloha ve výběhu']],
+         'offsets': (pig_offsets if sprite == 'pig' else offsets)[:count],
+         'rows': [['Místo', 'Jižanský dvorek'], ['Figurky', 'Ilustrační počet a poloha ve výběhu']],
          'sources': links(('Jižanský dvorek · informace provozovatele', FARM))}
-        for sprite, species, at, description in editorial['farm']
+        for sprite, count, species, at, description in editorial['farm']
     ]
     groups = [
         group('events', 'Chystané akce',
@@ -170,13 +174,13 @@ def local_groups(site):
               'Weby provozoven, mapová data Overture Maps a OpenStreetMap', 'Licence podle jednotlivých zdrojů',
               [{'name': 'Podniky v Komárově · přehled', 'url': 'https://menunet.cz/cz/jihomoravsky-kraj/komarov/',
                 'date': editorial['verified']}], '#ffad8f', 'J', gastro),
-        group('farm', 'Zvířata na Jižanském dvorku',
-              'Devět skupin zvířat podle provozovatele. Figurky se ukazují při přiblížení a jejich rozmístění ve výbězích je ilustrační.',
+    ]
+    animals = group('farm', 'Zvířata na Jižanském dvorku',
+              'Devět skupin podle provozovatele zastupuje 31 figurek. Při přiblížení se pohybují ve výbězích. Jejich počet a rozmístění jsou ilustrační.',
               'Koupaliště Brno-jih, přispěvatelé OpenStreetMap', 'Poloha areálu ODbL',
               [{'name': 'Jižanský dvorek · přehled zvířat', 'url': FARM, 'date': editorial['verified']}],
-              '#d3e0a2', 'Z', farm),
-    ]
-    return groups, town
+              '#d3e0a2', 'Z', farm)
+    return groups, town, animals
 
 
 def main():

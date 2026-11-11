@@ -118,12 +118,7 @@ function initThematicLayers(project, version, select, focus) {
       button.className = 'thematic-pin';
       button.title = point.title;
       button.setAttribute('aria-label', point.title);
-      let sprite = null;
-      if (point.sprite) {
-        sprite = farmSprite(point.sprite);
-        button.classList.add('thematic-animal');
-        button.append(sprite.svg);
-      } else if (point.category === 'construction') {
+      if (point.category === 'construction') {
         const crane = svgElement('svg');
         crane.setAttribute('viewBox', '0 0 16 16');
         crane.setAttribute('aria-hidden', 'true');
@@ -140,7 +135,7 @@ function initThematicLayers(project, version, select, focus) {
       const coordKey = point.xy.join(',');
       const duplicateEvent = group.id === 'events' && occupied.has(coordKey);
       occupied.add(coordKey);
-      return {button, position: project(...point.xy), sprite, duplicateEvent, dornych: point.title.startsWith('Dornych – ')};
+      return {button, position: project(...point.xy), duplicateEvent, dornych: point.title.startsWith('Dornych – ')};
     });
     return {graphic, key, points, pins, hits};
   }
@@ -253,12 +248,11 @@ function initThematicLayers(project, version, select, focus) {
       const bothProjects = !layers.get('planned')?.points.hidden && !layers.get('projects')?.points.hidden;
       for (const [id, {points, pins}] of layers) {
         if (points.hidden) continue;
-        for (const {button, position, sprite, duplicateEvent, dornych} of pins) {
+        for (const {button, position, duplicateEvent, dornych} of pins) {
           const offset = bothProjects && dornych ? (id === 'planned' ? 12 : -12) : 0;
           const left = x + position[0] * scale + offset;
           const top = y + position[1] * scale;
-          button.hidden = duplicateEvent || left < 0 || left > width || top < 0 || top > height || (sprite && scale < .45);
-          if (sprite) button.style.width = Math.min(66, Math.max(16, sprite.size * scale / .2)) + 'px';
+          button.hidden = duplicateEvent || left < 0 || left > width || top < 0 || top > height;
           button.style.left = left + 'px';
           button.style.top = top + 'px';
         }
