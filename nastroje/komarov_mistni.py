@@ -149,7 +149,8 @@ def local_groups(site):
     gastro = [
         {'title': place['title'], 'xy': xy(place['at'], camera), 'text': place['text'],
          'rows': [['Adresa', place['address']], ['Druh', place['kind']]],
-         'sources': links(('Nabídka nebo profil provozovny', place['url']))}
+         'sources': links(('Nabídka nebo profil provozovny', place['url']), *place.get('links', [])),
+         **({'featured': True} if place.get('featured') else {})}
         for place in editorial['gastro']
     ]
     # Posuny v metrech od středu skupiny. Každá figurka se drží ve svém výběhu.
@@ -172,15 +173,47 @@ def local_groups(site):
         group('gastro', 'Jídlo a pití',
               'Podniky v Komárově a nejbližším okolí. Karty uvádějí doložené speciality nebo odkaz na dostupný lístek. U části podniků je v nabídce jen popis typu provozu.',
               'Weby provozoven, mapová data Overture Maps a OpenStreetMap', 'Licence podle jednotlivých zdrojů',
-              [{'name': 'Podniky v Komárově · přehled', 'url': 'https://menunet.cz/cz/jihomoravsky-kraj/komarov/',
-                'date': editorial['verified']}], '#ffad8f', 'J', gastro),
+              [{'name': name, 'url': url, 'date': editorial['verified']} for name, url in (
+                  ('Podniky v Komárově · přehled', 'https://menunet.cz/cz/jihomoravsky-kraj/komarov/'),
+                  ('Hrnček · pražírna a kavárna', 'https://www.liskafe.cz/'),
+                  ('Hrnček · novinky a pozvánky', 'https://www.instagram.com/hrncek_brno/'),
+                  ('Rebio Ponávka', 'https://rebio.cz/ponavka/'),
+                  ('Bistro Od Vedle', 'https://www.bistroodvedle.cz/'),
+              )], '#ffad8f', 'J', gastro),
     ]
     animals = group('farm', 'Zvířata na Jižanském dvorku',
               'Devět skupin podle provozovatele zastupuje 31 figurek. Při přiblížení se pohybují ve výbězích. Jejich počet a rozmístění jsou ilustrační.',
               'Koupaliště Brno-jih, přispěvatelé OpenStreetMap', 'Poloha areálu ODbL',
               [{'name': 'Jižanský dvorek · přehled zvířat', 'url': FARM, 'date': editorial['verified']}],
               '#d3e0a2', 'Z', farm)
-    return groups, town, animals
+    viewpoints = [
+        {'title': place['title'], 'xy': xy(place['at'], camera), 'text': place['text'],
+         'category': 'viewpoint', 'minScale': .30,
+         'rows': [['Místo', 'Pozorování zvířat zvenčí']],
+         'sources': links(('Jižanský dvorek · návštěva', FARM),
+                          ('Poloha v OpenStreetMap', f"https://www.openstreetmap.org/node/{place['node']}"))}
+        for place in editorial.get('viewpoints', [])
+    ]
+    cafes = [dict(point, category='coffee', minScale=.16, mapLabel=point['title'])
+             for point in gastro if point.get('featured')]
+    featured = {
+        'id': 'featured', 'name': 'Místa přímo v mapě', 'markers': viewpoints + cafes,
+        'bands': [
+            {'style': 'viewpoint', 'color': '#d2edaa', 'symbol': '◉', 'label': 'Pozorování zvířat', 'paths': []},
+            {'style': 'coffee', 'color': '#ffd797', 'symbol': '☕︎', 'label': 'Kavárna', 'paths': []},
+        ],
+    }
+    farm_overview = {
+        'title': 'Jižanský dvorek', 'xy': farm[4]['xy'], 'zoom': 1.7,
+        'text': 'Městská farma u Svratky. Značky u tabulí, laviček a přístřešku ukazují, odkud se dá pozorovat do výběhů.',
+        'rows': [['Místo', 'Pravý břeh Svratky']],
+        'sources': links(('Jižanský dvorek · informace provozovatele', FARM)),
+    }
+    animals['description'] += f' Místa k pozorování: {len(viewpoints)} značek podle mapovaných laviček a tabulí u výběhů.'
+    animals['sources'].append({'name': 'Jižanský dvorek a okolí · OpenStreetMap',
+                               'url': 'https://www.openstreetmap.org/way/135399517',
+                               'date': editorial['verified']})
+    return groups, town, animals, featured, farm_overview
 
 
 def main():

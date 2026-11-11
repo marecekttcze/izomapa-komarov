@@ -76,7 +76,9 @@ def postav_vrstvy():
     farm = None
     if Path('assets/komarov-mistni.json').is_file():
         from nastroje.komarov_mistni import local_groups
-        groups, town, farm = local_groups(Path('site'))
+        groups, town, farm, featured, farm_overview = local_groups(Path('site'))
+        data['featured'] = featured
+        data['farm'] = farm_overview
         data['groups'].extend(groups)
         Path('site/zvirata-dvorek.json').write_text(
             json.dumps(farm['markers'], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 11. 11. 2026 – vyhlídky, srážky a kavárny
+
+- **Jižanský dvorek** má pět značek u laviček, tabulí a přístřešku mimo oplocené výběhy. Karty popisují výhled a odkazují na polohu v OpenStreetMap. Ve vyhledávání je dvorek i jednotlivá místa. Pohyb 31 figurek zůstává součástí mapy. [Jižanský dvorek](https://biotopbrno.cz/jizansky-dvorek.php)
+- **Počasí** ukazuje tři hodinové úhrny srážek od nejbližší celé čtvrthodiny. Úhrny se počítají z modelových patnáctiminutových dat. Pokud pro hodinu chybí část dat, panel zobrazí pomlčku. [Open-Meteo](https://open-meteo.com/en/docs)
+- **Hrnček** má trvalou značku s názvem při přiblížení u konečné tramvaje 12. Karta doplňuje nabídku vlastní pražírny, české prvenství v hlasování European Coffee Trip Awards 2026 a odkazy na Instagram a program na smsticket. K vydání se nepodařilo veřejně ověřit žádný nadcházející termín. [Pražírna Hrnček](https://www.liskafe.cz/) · [Výsledky hlasování](https://europeancoffeetrip.com/awards2026-results/) · [Program](https://www.smsticket.cz/mista/6998-hrncek-brno)
+- **Jídlo a pití** doplňuje Rebio Ponávka na Svatopetrské a Bistro Od Vedle v sousední Trnité. Vinotéka Roučí má úplnou adresu a odkaz na profil. Vinotéka Na Hasičce je dál dohledatelná ve stejné vrstvě. [Rebio Ponávka](https://rebio.cz/ponavka/) · [Bistro Od Vedle](https://www.bistroodvedle.cz/) · [Vinotéka Na Hasičce](https://vinotekanahasicce.cz/)
+- **Kontrola vydání** porovnala všech 860 dlaždic, obě zdrojové scény, figurky, ostatní vrstvy, místní karty a data MHD. Značky, hodinové úhrny a dřívější funkce prošly kontrolou v prohlížeči na počítači i na mobilu.
+
 ## 11. 11. 2026 – pohyb zvířat, počasí a ovládání mapy
 
 - **Datové vrstvy** jsou pod tlačítkem vedle vyhledávání. Panel je po otevření mapy sbalený. Zapnuté vrstvy při sbalení zůstávají zobrazené. V panelu je legenda a odkaz na zdroje.

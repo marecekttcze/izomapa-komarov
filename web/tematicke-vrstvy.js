@@ -109,13 +109,14 @@ function initThematicLayers(project, version, select, focus) {
     }
     graphic.append(areas, roofs);
     const points = document.createElement('div');
-    const pinPoints = group.markers || [];
+    const pinPoints = (group.markers || []).filter(point => group.id !== 'gastro' || !point.featured);
     const occupied = new Set();
     const pins = pinPoints.map(point => {
       const style = group.bands.find(band => band.style === (point.category || 'point'));
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'thematic-pin';
+      if (group.id === 'featured') button.classList.add('featured-pin', 'featured-' + point.category);
       button.title = point.title;
       button.setAttribute('aria-label', point.title);
       if (point.category === 'construction') {
@@ -128,6 +129,12 @@ function initThematicLayers(project, version, select, focus) {
         button.append(crane);
       } else {
         button.textContent = style.symbol;
+        if (point.mapLabel) {
+          const label = document.createElement('span');
+          label.className = 'featured-pin-label';
+          label.textContent = point.mapLabel;
+          button.append(label);
+        }
       }
       button.style.setProperty('--band-color', style.color);
       button.addEventListener('click', () => select(point));
@@ -135,7 +142,7 @@ function initThematicLayers(project, version, select, focus) {
       const coordKey = point.xy.join(',');
       const duplicateEvent = group.id === 'events' && occupied.has(coordKey);
       occupied.add(coordKey);
-      return {button, position: project(...point.xy), duplicateEvent, dornych: point.title.startsWith('Dornych – ')};
+      return {button, position: project(...point.xy), minScale: point.minScale || 0, duplicateEvent, dornych: point.title.startsWith('Dornych – ')};
     });
     return {graphic, key, points, pins, hits};
   }
@@ -186,14 +193,16 @@ function initThematicLayers(project, version, select, focus) {
     const active = new Set(controls.filter(control => control.checked).map(control => control.dataset.theme));
     for (const [id, {graphic, key, points}] of layers) {
       graphic.style.display = active.has(id) ? '' : 'none';
-      key.hidden = points.hidden = !active.has(id);
+      key.hidden = !active.has(id);
+      points.hidden = id !== 'featured' && !active.has(id);
     }
-    visible = active.size > 0 && layers.size > 0;
+    const visibleThemes = [...active].some(id => layers.has(id));
+    visible = visibleThemes || layers.has('featured');
     previousTransform = '';
     eventBox.hidden = !active.has('events');
     svg.classList.toggle('both-projects', active.has('projects') && active.has('planned'));
-    legend.hidden = !visible;
-    svg.style.display = visible ? '' : 'none';
+    legend.hidden = !visibleThemes;
+    svg.style.display = visibleThemes ? '' : 'none';
   }
 
   async function change() {
@@ -202,11 +211,12 @@ function initThematicLayers(project, version, select, focus) {
       update();
       return;
     }
-    if (!layers.size) status.textContent = 'Načítám datové vrstvy…';
+    if (!layers.has('events')) status.textContent = 'Načítám datové vrstvy…';
     try {
       const payload = await data();
       const events = payload.groups.find(group => group.id === 'events');
-      if (!layers.size) {
+      if (payload.featured && !layers.has('featured')) register(payload.featured);
+      if (!layers.has('events')) {
         for (const group of payload.groups) {
           if (group === events) {
             const points = upcoming(group.markers);
@@ -235,6 +245,12 @@ function initThematicLayers(project, version, select, focus) {
     change();
   });
   update();
+  data().then(({featured}) => {
+    if (featured && !layers.has('featured')) {
+      register(featured);
+      update();
+    }
+  }).catch(() => {});
   if (controls.some(control => control.checked)) change();
 
   function draw(scale, x, y, width, height) {
@@ -248,11 +264,11 @@ function initThematicLayers(project, version, select, focus) {
       const bothProjects = !layers.get('planned')?.points.hidden && !layers.get('projects')?.points.hidden;
       for (const [id, {points, pins}] of layers) {
         if (points.hidden) continue;
-        for (const {button, position, duplicateEvent, dornych} of pins) {
+        for (const {button, position, minScale, duplicateEvent, dornych} of pins) {
           const offset = bothProjects && dornych ? (id === 'planned' ? 12 : -12) : 0;
           const left = x + position[0] * scale + offset;
           const top = y + position[1] * scale;
-          button.hidden = duplicateEvent || left < 0 || left > width || top < 0 || top > height;
+          button.hidden = duplicateEvent || scale < minScale || left < 0 || left > width || top < 0 || top > height;
           button.style.left = left + 'px';
           button.style.top = top + 'px';
         }

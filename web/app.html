@@ -165,6 +165,11 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 .weather-now p { margin: .35rem 0; }
 .weather-now dl { margin: .35rem 0; }
 .weather-now dl div { display: flex; justify-content: space-between; gap: .8rem; }
+.weather-outlook { border-top: 1px solid #52627e; padding-top: .4rem; margin-top: .5rem; }
+.weather-outlook ul { list-style: none; margin: .2rem 0 .45rem; padding: 0; }
+.weather-outlook li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .45rem; }
+.weather-outlook li span:last-child { color: #fff0c2; text-align: right; min-width: 3.1rem; }
+.weather-outlook meter { width: 100%; min-width: 0; accent-color: #7bbfea; }
 .weather-now dd { margin: 0; color: #fff0c2; text-align: right; }
 .card-town details { border-top: 1px solid #586680; margin-top: .6rem; padding-top: .45rem; }
 .card-town summary { cursor: pointer; color: var(--grass); }
@@ -280,6 +285,11 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
         <div><dt>Vlhkost</dt><dd id="weatherHumidity"></dd></div>
       </dl>
       <p id="weatherDetail"></p>
+      <div class="weather-outlook">
+        <strong>Srážky na další 3 hodiny</strong>
+        <p id="weatherOutlookStatus" role="status">Načítám předpověď…</p>
+        <ul id="weatherOutlook" aria-label="Hodinový úhrn srážek"></ul>
+      </div>
       <a id="weatherSource" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Podrobnosti na Open-Meteo ↗</a>
     </section>
   </div>
@@ -422,7 +432,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   let realWind = null, realWeather = null, applyRealWeather = () => {};
   // model hlásí kód srážek i při 0 mm: padat smí jen to, co opravdu padá
   const wmoWeather = (c, mm) => mm === 0 && ((c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95) ? 'clear' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : 'clear';
-  let lastWeather = null;
+  let lastWeather = null, lastPrecipitation = null, weatherUnavailable = false;
   const localWeatherTime = new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit' });
   const weatherLabel = code => ['Jasno', 'Skoro jasno', 'Polojasno', 'Zataženo'][code]
     || (code === 45 || code === 48 ? 'Mlha' : code >= 95 ? 'Bouřky'
@@ -447,29 +457,80 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     $('weatherDetail').textContent = 'Model k ' + time + (unavailable ? ' · poslední dostupný údaj' : '');
     $('weatherValues').hidden = false;
   }
+  function showPrecipitation() {
+    const rows = $('weatherOutlook'), status = $('weatherOutlookStatus');
+    rows.replaceChildren();
+    const quarter = 15 * 60;
+    const start = Math.ceil(Date.now() / 1000 / quarter) * quarter;
+    const totals = [];
+    for (let hour = 0; hour < 3; hour++) {
+      const from = start + hour * 4 * quarter;
+      // Open-Meteo uvádí srážky za 15 minut před uvedeným časem.
+      const intervals = [1, 2, 3, 4].map(i => lastPrecipitation?.get(from + i * quarter));
+      const amount = intervals.every(value => Number.isFinite(value) && value >= 0)
+        ? intervals.reduce((sum, value) => sum + value, 0) : null;
+      totals.push({from, amount});
+    }
+    if (totals.every(row => row.amount === null)) {
+      status.textContent = 'Výhled srážek je nedostupný.';
+      return;
+    }
+    const maximum = Math.max(1, ...totals.map(row => row.amount ?? 0));
+    const format = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits: 2});
+    status.textContent = weatherUnavailable ? 'Poslední dostupná předpověď' : '';
+    for (const {from, amount} of totals) {
+      const row = document.createElement('li');
+      const label = document.createElement('span');
+      label.textContent = localWeatherTime.format(from * 1000) + '–' + localWeatherTime.format((from + 3600) * 1000);
+      const bar = document.createElement('meter');
+      bar.setAttribute('aria-hidden', 'true');
+      bar.max = maximum;
+      bar.value = amount ?? 0;
+      bar.style.visibility = amount === null ? 'hidden' : '';
+      const value = document.createElement('span');
+      value.textContent = amount === null ? '—' : format.format(amount) + ' mm';
+      if (amount === null) value.setAttribute('aria-label', 'Údaj nedostupný');
+      row.append(label, bar, value);
+      rows.append(row);
+    }
+  }
+
   const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
   weatherUrl.search = new URLSearchParams({
     latitude: OV.cam.lat0, longitude: OV.cam.lon0, timeformat: 'unixtime', wind_speed_unit: 'ms',
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,weather_code',
   });
+  if ({{POCASI}}) {
+    weatherUrl.searchParams.set('minutely_15', 'precipitation');
+    weatherUrl.searchParams.set('forecast_minutely_15', '16');
+  }
   const loadWind = () => fetch(weatherUrl, {signal: AbortSignal.timeout(10000)})
     .then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(({current: c}) => {
+    }).then(({current: c, minutely_15: forecast}) => {
       if (!c || ![c.time, c.temperature_2m, c.weather_code, c.precipitation, c.wind_speed_10m, c.wind_direction_10m].every(Number.isFinite)) {
         throw new Error('Neúplný údaj o počasí');
       }
       if ({{POCASI}}) {
         lastWeather = c;
+        weatherUnavailable = false;
+        lastPrecipitation = Array.isArray(forecast?.time) && Array.isArray(forecast?.precipitation)
+          ? new Map(forecast.time.map((time, i) => [time, forecast.precipitation[i]])) : null;
         showWeather();
+        showPrecipitation();
         realWeather = wmoWeather(c.weather_code, c.precipitation);
         applyRealWeather();
       }
       if (!{{VITR}}) return;
       const from = c.wind_direction_10m * Math.PI / 180, e = -Math.sin(from), n = -Math.cos(from);
       realWind = { dx: 0.7071 * (e - n), dy: -0.3536 * (e + n), strength: Math.min(2.2, Math.max(0.15, c.wind_speed_10m / 3)) };
-    }).catch(() => { if ({{POCASI}}) showWeather(true); });
+    }).catch(() => {
+      if (!{{POCASI}}) return;
+      weatherUnavailable = true;
+      showWeather(true);
+      showPrecipitation();
+    });
   const W = OV.w, Hh = OV.h;
   const $ = (id) => document.getElementById(id);
   const isMobile = () => matchMedia('(max-width: 640px)').matches;
@@ -773,6 +834,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
     forecast.search = new URLSearchParams({
       latitude: OV.cam.lat0, longitude: OV.cam.lon0, timezone: 'Europe/Prague',
       current: weatherUrl.searchParams.get('current'),
+      minutely_15: 'precipitation',
       hourly: 'temperature_2m,precipitation_probability,wind_speed_10m',
     });
     $('weatherSource').href = forecast;
@@ -782,6 +844,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   $('mapTools').hidden = mapPanelButtons.every(button => button.hidden);
   for (const button of mapPanelButtons) button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
+    if (open && button.id === 'weatherToggle' && (lastWeather || weatherUnavailable)) showPrecipitation();
     for (const other of mapPanelButtons) {
       const expanded = other === button && open;
       other.setAttribute('aria-expanded', String(expanded));
@@ -956,7 +1019,7 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 
   function focusThematicPoint(point) {
     const [x, y] = point.xy;
-    goTo(...toImg(x, y, gz(x, y)), 1.2);
+    goTo(...toImg(x, y, gz(x, y)), point.zoom || 1.2);
     showThematicPoint(point);
   }
 
@@ -1141,16 +1204,15 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   const index = [];
   for (const p of OV.places) index.push({ label: p.name, kind: 'místo', k: p.k, planned: p.name === planPlace, n: norm(p.name), go: () => { goTo(p.xy[0], p.xy[1], 1.4); showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] }); } });
   for (const s of OV.streets) index.push({ label: s.name, kind: 'ulice', k: s.k, n: norm(s.name), go: () => goTo(s.xy[0], s.xy[1], 0.9) });
-  thematic?.data().then(({groups, town}) => {
+  thematic?.data().then(({groups, town, farm, featured}) => {
     for (const group of groups) {
       if (group.id === 'gastro') {
         for (const point of group.markers) index.push({label: point.title, kind: 'místo', n: norm(point.title), go: () => focusThematicPoint(point)});
-      } else if (group.id === 'farm' && group.markers.length) {
-        const label = 'Jižanský dvorek';
-        const point = {...group.markers[Math.floor(group.markers.length / 2)], title: label, text: group.description,
-          rows: [['Místo', 'Městská farma u Svratky']], sources: group.sources.map(source => ({nazev: source.name, url: source.url}))};
-        index.push({label, kind: 'místo', n: norm(label), go: () => focusThematicPoint(point)});
       }
+    }
+    const farmPlaces = [farm, ...(featured?.markers || []).filter(point => point.category === 'viewpoint')];
+    for (const point of farmPlaces) {
+      if (point) index.push({label: point.title, kind: 'místo', n: norm(point.title), go: () => focusThematicPoint(point)});
     }
     if (town) {
       const [lat, lon] = town.at;

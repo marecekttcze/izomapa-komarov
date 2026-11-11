@@ -163,8 +163,23 @@
         49.175862,
         16.620927
       ],
-      "text": "Pražírna Liškafé u konečné tramvaje. Vedle zrn na espresso tu vybírají kávy na filtr, včetně netradičně fermentovaných šarží.",
-      "url": "https://www.liskafe.info/o-nas/"
+      "text": "Kavárna a pražírna u konečné tramvaje 12. Na místě nabízejí dvě espressa a dvě filtrované kávy z vlastní pražírny, dříve známé jako Liškafé. Hrnček vyhrál českou část hlasování European Coffee Trip Awards 2026.",
+      "url": "https://www.liskafe.cz/",
+      "featured": true,
+      "links": [
+        [
+          "Novinky a pozvánky · Instagram Hrnčku",
+          "https://www.instagram.com/hrncek_brno/"
+        ],
+        [
+          "Program a vstupenky · smsticket",
+          "https://www.smsticket.cz/mista/6998-hrncek-brno"
+        ],
+        [
+          "Výsledky European Coffee Trip Awards 2026",
+          "https://europeancoffeetrip.com/awards2026-results/"
+        ]
+      ]
     },
     {
       "title": "Domácí jídelna Komárov",
@@ -290,13 +305,19 @@
     {
       "title": "Vinotéka Roučí",
       "kind": "Vinotéka",
-      "address": "Mariánské náměstí",
+      "address": "Mariánské náměstí 617/1",
       "at": [
         49.1741113,
         16.6220118
       ],
       "text": "Místní prodej vína u Mariánského náměstí. Veřejně dostupnou nabídku konkrétních vín se nepodařilo ověřit.",
-      "url": "https://www.openstreetmap.org/?mlat=49.174111&mlon=16.622012#map=19/49.174111/16.622012"
+      "url": "https://www.openstreetmap.org/?mlat=49.174111&mlon=16.622012#map=19/49.174111/16.622012",
+      "links": [
+        [
+          "Profil Vinotéky Roučí na Facebooku",
+          "https://www.facebook.com/Vinot%C3%A9ka-ROU%C4%8C%C3%8D-338429393322861/"
+        ]
+      ]
     },
     {
       "title": "Bernard Bar Brno",
@@ -407,6 +428,75 @@
       ],
       "text": "Místní tip od autora mapy: akademický klub a výborné Starobahno.",
       "url": ""
+    },
+    {
+      "title": "Rebio Ponávka",
+      "kind": "Kavárna a pizzerie",
+      "address": "Svatopetrská 745/7d, Komárov",
+      "at": [
+        49.1812175,
+        16.6227644
+      ],
+      "text": "Kavárna u parku Mariacela v přízemí budovy District Svatopetrská. Nabízí bio kávu, vlastní dezerty a bezmasou neapolskou pizzu.",
+      "url": "https://rebio.cz/ponavka/"
+    },
+    {
+      "title": "Bistro Od Vedle",
+      "kind": "Bistro s výběrovou kávou",
+      "address": "Škrobárenská 511/3, Trnitá",
+      "at": [
+        49.185785,
+        16.6253784
+      ],
+      "text": "V budově A2 v areálu Ponávka mají výběrovou kávu, řemeslné pečivo a dětský koutek. Na webu zveřejňují nabídku.",
+      "url": "https://www.bistroodvedle.cz/"
+    }
+  ],
+  "viewpoints": [
+    {
+      "title": "Jižanský dvorek – u ptačí části",
+      "at": [
+        49.1726288,
+        16.6174435
+      ],
+      "node": 13206510106,
+      "text": "Lavička u informační tabule na západní straně dvorku. Odtud je výhled do severní části farmy, kde provozovatel popisuje ptačí zónu."
+    },
+    {
+      "title": "Jižanský dvorek – horní lavička u Svratky",
+      "at": [
+        49.1719476,
+        16.6190184
+      ],
+      "node": 9908935978,
+      "text": "Lavička vedle informační tabule na stezce podél Svratky. Nabízí pohled do východních výběhů, kde farma uvádí daňky a klokany."
+    },
+    {
+      "title": "Jižanský dvorek – dolní lavička u Svratky",
+      "at": [
+        49.1715709,
+        16.619209
+      ],
+      "node": 9908935979,
+      "text": "Další zastávka s lavičkou na stezce podél řeky. Je níž po proudu od horní lavičky a umožňuje pozorovat jižní část dvorku zvenčí."
+    },
+    {
+      "title": "Jižanský dvorek – lavička u K nábřeží",
+      "at": [
+        49.1710678,
+        16.6187616
+      ],
+      "node": 9908935980,
+      "text": "Lavička a informační tabule u jižního okraje farmy. Odtud lze vyhlížet k jižním výběhům. Zvířata se mezi částmi svého výběhu pohybují."
+    },
+    {
+      "title": "Jižanský dvorek – u přístřešku",
+      "at": [
+        49.1710162,
+        16.6181071
+      ],
+      "node": 9908935956,
+      "text": "Přístřešek při cestě K nábřeží. U nedaleké informační tabule se dá zastavit u jižního okraje farmy."
     }
   ]
 }
