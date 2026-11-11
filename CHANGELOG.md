@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 11. 11. 2026 večer – přednost na kruhových objezdech
+
+- Aktualizována původní izomapa z revize 3ffc9ab na [34b7b03](https://github.com/adamklatovsky/izomapa/commit/34b7b03ffd69e544e0f2ce7a9bcf93985d8da773).
+- Auta dávají při vjezdu na kruhový objezd přednost vozům na okruhu. Z původní silniční sítě byly rozpoznány čtyři objezdy, jejich 20 úseků na okruhu a 20 napojení. Geometrie silnic zůstává stejná.
+- Nový prohlížeč podporuje značky sousedních izomap, které mohou přenést přiblížení a roční období. V Komárově zatím nejsou přidané konkrétní sousední mapy. Původní projekt také upravil kredit a odkaz na dobrovolný příspěvek autorovi.
+- Porovnali jsme všech 860 dlaždic, obě zdrojové scény, místní příběhy, vrstvy, zvířata a data MHD. V prohlížeči prošla kontrola kruhového objezdu, odkazu na zkušební sousední mapu i dosavadních místních funkcí na počítači a mobilu.
+
 ## 11. 11. 2026 – vyhlídky, srážky a kavárny
 
 - **Jižanský dvorek** má pět značek u laviček, tabulí a přístřešku mimo oplocené výběhy. Karty popisují výhled a odkazují na polohu v OpenStreetMap. Ve vyhledávání je dvorek i jednotlivá místa. Pohyb 31 figurek zůstává součástí mapy. [Jižanský dvorek](https://biotopbrno.cz/jizansky-dvorek.php)
