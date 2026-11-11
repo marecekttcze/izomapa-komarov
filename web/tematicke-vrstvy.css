@@ -21,3 +21,30 @@
 .thematic-pin { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; padding: 0; pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 1px #fff9; }
 .thematic-pin:hover, .thematic-pin:focus-visible { z-index: 1; outline: 2px solid #fff; outline-offset: 1px; }
 .thematic-sample-point { width: 16px; height: 16px; display: inline-grid; place-items: center; }
+
+.thematic-legend [hidden] { display: none; }
+#theme-works-hatch path { fill: none; stroke: #ffae63; stroke-width: 1.4; opacity: .64; }
+.thematic-construction { fill: url(#theme-works-hatch); stroke-width: 2; }
+.thematic-public, .thematic-private, .thematic-other, .thematic-protected { fill: var(--band-color); fill-opacity: .2; stroke-width: 1.75; }
+.thematic-public, .thematic-private, .thematic-other { stroke-dasharray: 5px 3px; }
+.thematic-protected { fill-opacity: .12; stroke-dasharray: 3px 3px; }
+.thematic-roof { fill: var(--band-color); fill-opacity: .07; stroke-width: 2; }
+.thematic-construction, .thematic-public, .thematic-private, .thematic-other, .thematic-protected, .thematic-roof {
+  stroke: var(--band-color); vector-effect: non-scaling-stroke; stroke-linejoin: round;
+}
+.thematic-sample-construction, .thematic-sample-public, .thematic-sample-private, .thematic-sample-other, .thematic-sample-protected {
+  width: 17px; height: 9px; border: 1px dashed var(--band-color); background: color-mix(in srgb, var(--band-color) 30%, transparent);
+}
+.thematic-sample-construction { border-style: solid; background: repeating-linear-gradient(-45deg, transparent 0 2px, var(--band-color) 2px 3px, transparent 3px 5px); }
+.thematic-pin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; vertical-align: middle; }
+
+#thematic-events { margin-top: 8px; padding: 6px 8px; background: #26344d; }
+#thematic-events summary { cursor: pointer; }
+#thematic-events-status { margin: .3em 0; color: var(--muted); font-size: .75rem; }
+#thematic-event-list { padding: 0; margin: 4px 0; max-height: 220px; overflow: auto; list-style: none; }
+#thematic-event-list button { text-align: left; width: 100%; background: none; border: 0; color: #fff0c2; padding: 5px 2px; cursor: pointer; }
+#thematic-event-list button:hover { text-decoration: underline; }
+.thematic-pin.thematic-animal { height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; transform: translate(-50%, -90%); }
+.thematic-pin.thematic-animal svg { display: block; width: 100%; height: auto; stroke: none; filter: drop-shadow(1px 1px 0 #24252380); }
+
+#thematic-map.both-projects .thematic-dornych-construction { fill-opacity: .16; }

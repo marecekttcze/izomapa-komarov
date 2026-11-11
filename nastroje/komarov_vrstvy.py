@@ -1,4 +1,6 @@
 """Stáhne a ořízne datové vrstvy Komárova. Spusť python -m nastroje.komarov_vrstvy."""
+import argparse
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 import json
@@ -8,8 +10,9 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from shapely import make_valid
-from shapely.geometry import box, shape
+from shapely.geometry import Polygon, box, shape
 from shapely.ops import transform, unary_union
+from shapely.strtree import STRtree
 
 import geo
 
@@ -142,28 +145,90 @@ def points_group(key, title, description, credit, references, label, color, symb
     }
 
 
-def heritage(coverage):
+def surfaces(geometry, style, color):
+    geometry = geometry.simplify(0.35, preserve_topology=True)
+    paths = [[coordinates(p.exterior), *(coordinates(r) for r in p.interiors)]
+             for p in parts(geometry, 'Polygon')]
+    return {'style': style, 'color': color, 'paths': paths}
+
+
+def building_roofs(scene_dir):
+    roofs = []
+    for chunk in geo.CHUNKS:
+        folder = scene_dir if tuple(chunk) == (0, 0) else scene_dir / f'c{chunk[0]}_{chunk[1]}'
+        scene = json.loads((folder / 'scene.json').read_text(encoding='utf-8'))
+        cx, cy = scene['center']
+        for building in scene['buildings']:
+            geometry = make_valid(Polygon([(x + cx, y + cy) for x, y in building['p']]))
+            if not geometry.is_empty and geometry.area > 12:
+                roofs.append((geometry, building['e']))
+    return roofs, STRtree([geometry for geometry, _ in roofs])
+
+
+def heritage(coverage, scene_dir):
     root = 'https://gis.brno.cz/ags2/rest/services/PUBLIC/opp_pamatkova_pece/MapServer'
-    features = query(root + '/1', 'chraneno = 1',
-                     'nazevprvku,nazevprstavu,typochranynazev,rejstrikovecislouskp,prolink,datum_naz')
+    fields = 'prstavid,nazevprvku,nazevprstavu,typochranynazev,rejstrikovecislouskp,prolink,datum_naz'
+    area_fields = 'prstav_id,prstavnazev,typochranynazev,rejstrikovecislouskp,urlext,datum_naz'
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda item: query(root + item[0], 'chraneno = 1', item[1]),
+                                [('/1', fields), ('/11', fields), ('/2', area_fields), ('/14', area_fields)]))
+    roofs, index = building_roofs(scene_dir)
+    points, areas, metadata = {}, defaultdict(list), {}
+    for feature in results[0] + results[1]:
+        location = local_shape(feature, coverage)
+        if not location.is_empty:
+            a = feature['properties']
+            points[a['prstavid']] = location
+            metadata[a['prstavid']] = a
+    for feature in results[2] + results[3]:
+        area = local_shape(feature, coverage)
+        if not area.is_empty and area.area > 1:
+            a = feature['properties']
+            areas[a['prstav_id']].append(area)
+            metadata.setdefault(a['prstav_id'], a)
     markers = []
-    for feature in features:
-        point = local_shape(feature, coverage)
-        if point.is_empty:
-            continue
-        a = feature['properties']
-        title = a['nazevprvku'] or a['nazevprstavu']
-        catalog_url = 'https://pamatkovykatalog.cz/' + quote(a['prolink']) if a.get('prolink') else None
+    color = '#ffda86'
+    for ident, a in metadata.items():
+        area = unary_union(areas.get(ident, []))
+        point = points[ident] if ident in points else area.representative_point()
+        title = a.get('nazevprvku') or a.get('nazevprstavu') or a['prstavnazev']
+        catalog_url = 'https://pamatkovykatalog.cz/' + quote(a['prolink']) if a.get('prolink') else a.get('urlext')
         story = 'Kostel svatého Jiljí' if 'jiljí' in title.casefold() else None
-        markers.append(marker(point, story or title[0].upper() + title[1:],
-                              [('Ochrana', a['typochranynazev']), ('Rejstříkové číslo', a['rejstrikovecislouskp'])],
-                              sources(('Památkový katalog NPÚ', catalog_url), ('Památková péče města Brna', HERITAGE_MAP)), story))
-    return points_group(
-        'heritage', 'Památky', 'Chráněné kulturní památky z městské mapy památkové péče. Bod označuje evidované místo.',
+        place = marker(point, story or title[0].upper() + title[1:],
+                       [('Ochrana', a['typochranynazev']), ('Rejstříkové číslo', a['rejstrikovecislouskp'])],
+                       sources(('Památkový katalog NPÚ · detail a fotografie', catalog_url),
+                               ('Památková péče města Brna', HERITAGE_MAP)), story)
+        place['surfaces'] = []
+        if not area.is_empty:
+            place['surfaces'].append(surfaces(area, 'protected', color))
+            # V areálu vybíráme pouze budovy, jejichž půdorys převážně leží v evidované ploše.
+            paths, seen = [], set()
+            for i in index.query(area):
+                footprint, z = roofs[i]
+                if area.intersection(footprint).area < 0.8 * footprint.area:
+                    continue
+                for poly in parts(footprint, 'Polygon'):
+                    ring = tuple((round(x, 2), round(y, 2), z) for x, y in poly.exterior.coords)
+                    if ring not in seen:
+                        paths.append([ring])
+                        seen.add(ring)
+            if paths:
+                place['surfaces'].append({'style': 'roof', 'color': color, 'paths': paths})
+        markers.append(place)
+    group = points_group(
+        'heritage', 'Památky',
+        'Zlatý obrys u okapů zvýrazňuje odpovídající budovu v izomapě. Průsvitná plocha vyznačuje evidovaný rozsah ochrany podle NPÚ. Karta obsahuje odkaz do Památkového katalogu.',
         'Statutární město Brno, Národní památkový ústav',
-        [{'name': 'Památky · katalog města Brna', 'url': HERITAGE_CATALOG, 'date': export_dates(features, 'datum_naz')},
-         {'name': 'Památková péče · mapa', 'url': HERITAGE_MAP, 'date': 'zdroj polohy a ochrany'}],
-        'Kulturní památka', '#ffda86', 'P', markers)
+        [{'name': 'Mapa památkové péče · evidence města a NPÚ', 'url': HERITAGE_MAP,
+          'date': export_dates(results[0] + results[2], 'datum_naz')},
+         {'name': 'Kulturní památky · plošná data', 'url': root + '/2', 'date': 'územní rozsah ochrany'}],
+        'Bod kulturní památky', color, 'P', markers)
+    group['license'] = 'CC BY-SA 4.0'
+    group['bands'].extend([
+        {'label': 'Evidovaná plocha ochrany', 'style': 'protected', 'color': color, 'paths': []},
+        {'label': 'Zvýrazněná budova v izomapě', 'style': 'roof', 'color': color, 'paths': []},
+    ])
+    return group
 
 
 def art(coverage):
@@ -194,58 +259,84 @@ def art(coverage):
         'Socha nebo drobná architektura', '#ffabd9', 'S', markers)
 
 
+PROJECT_STYLES = {
+    'construction': ('Probíhající výstavba', '#ffae63', 'R'),
+    'public': ('Veřejné a městské záměry', '#83eaf4', 'V'),
+    'private': ('Soukromé záměry', '#d9b8fc', 'S'),
+    'other': ('Další záměry', '#b3e2c1', 'B'),
+}
+
+
 def projects(coverage):
     meta, url = catalog(PROJECT_ITEM)
     features = query(meta['url'].rstrip('/') + '/0', "stav IN ('v_realizaci', 'planovany')",
-                     'nazev_projektu,developer_investor,architekt,web_projektu,stav,typ_projektu')
+                     'nazev_projektu,developer_investor,architekt,web_projektu,stav,typ_projektu,typ_investice')
     date_label = datetime.fromtimestamp(meta['modified'] / 1000, timezone.utc).strftime('%d. %m. %Y')
     catalog_source = {'name': 'Co bude Brno · stavební projekty', 'url': url, 'date': f'aktualizace katalogu {date_label}'}
     status = {'v_realizaci': 'V realizaci', 'planovany': 'Plánovaný'}
+    investments = {
+        'soukroma': ('private', 'Soukromá'),
+        'verejna': ('public', 'Veřejná'),
+        'Strategicky_projekt_mesta_Brna': ('public', 'Strategický projekt města Brna'),
+        'dame_na_vas': ('other', 'Participativní rozpočet Dáme na vás'),
+    }
     markers = {key: [] for key in status}
-    shapes = {key: [] for key in status}
     for feature in features:
         area = local_shape(feature, coverage)
-        if area.is_empty:
+        if area.is_empty or area.area < 1:
             continue
         a = feature['properties']
         title, stage = a['nazev_projektu'], a['stav']
         if not title:
             continue
-        point = area.representative_point()
+        # Popisek patří do největší části, i když je projekt rozdělený na více ploch.
+        point = max(parts(area, 'Polygon'), key=lambda part: part.area).representative_point()
+        category, investment = investments.get(a['typ_investice'], ('other', None))
+        kind = 'construction' if stage == 'v_realizaci' else category
         links = sources(('Web projektu', a.get('web_projektu')), ('Městská evidence projektů', url))
-        shapes[stage].append(area)
-        markers[stage].append(marker(
-            point, 'Dornych – probíhající stavba' if title == 'Dornych' else title,
-            [('Stav podle města', status[stage]), ('Druh projektu', a.get('typ_projektu')),
-             ('Investor', a.get('developer_investor')), ('Architekt', a.get('architekt'))], links))
+        place = marker(point, 'Dornych – probíhající stavba' if title == 'Dornych' else title,
+                       [('Stav podle města', status[stage]), ('Investice', investment),
+                        ('Druh projektu', (a.get('typ_projektu') or '').replace('_', ' ')),
+                        ('Investor', a.get('developer_investor')), ('Architekt', a.get('architekt'))], links)
+        place['category'] = kind
+        place['surfaces'] = [surfaces(area, kind, PROJECT_STYLES[kind][1])]
+        place['area'] = round(area.area)
+        markers[stage].append(place)
         if title == 'Dornych':
-            shapes['planovany'].append(area)
-            markers['planovany'].append(marker(
-                point, 'Dornych – plánovaná podoba',
-                [('Stav podle města', status[stage]), ('Zobrazení', 'Model budoucího areálu')],
-                sources(('Projekt Dornych', DORNYCH), ('Městská evidence projektů', url)),
-                'Dornych – plánovaná podoba'))
+            future = marker(point, 'Dornych – plánovaná podoba',
+                            [('Stav podle města', status[stage]), ('Zobrazení', 'Model budoucího areálu')],
+                            sources(('Projekt Dornych', DORNYCH), ('Městská evidence projektů', url)),
+                            'Dornych – plánovaná podoba')
+            future['category'] = 'private'
+            future['surfaces'] = [surfaces(area, 'private', PROJECT_STYLES['private'][1])]
+            future['area'] = round(area.area)
+            markers['planovany'].append(future)
     groups = []
-    for stage, key, title, description, label, color, symbol in (
+    for stage, key, title, description in (
         ('v_realizaci', 'projects', 'Stavby v realizaci',
-         'Rozpracované projekty ve výřezu mapy podle evidence města. Obrys ukazuje evidovaný rozsah stavby.',
-         'Projekt v realizaci', '#ff9b55', 'R'),
+         'Šrafování vyznačuje rozsah projektů v realizaci podle městské evidence. Kliknutí do plochy otevře kartu projektu.'),
         ('planovany', 'planned', 'Plánované stavby',
-         'Plánované projekty ve výřezu mapy podle evidence města. U Dornychu tato vrstva ukazuje plánovanou podobu areálu. Samotná stavba už probíhá.',
-         'Plánovaný projekt nebo budoucí podoba', '#80ecf5', 'B'),
+         'Barvy rozlišují veřejné, soukromé a další záměry. Plocha vyjadřuje rozsah záměru. U Dornychu se navíc zobrazí model budoucí podoby areálu. Samotná stavba už probíhá.'),
     ):
         references = [catalog_source]
         if key == 'planned':
             references.append({'name': 'Dornych · investor', 'url': DORNYCH, 'date': 'podoba projektu a informace o výstavbě'})
         group = points_group(key, title, description, 'Statutární město Brno', references,
-                             label, color, symbol, markers[stage])
-        outlines = unary_union([p.boundary for area in shapes[stage] for p in parts(area, 'Polygon')])
-        group['bands'].append(band(outlines, 'Evidovaný rozsah projektu', color, 'dashed'))
+                             title, '#80ecf5', 'B', markers[stage])
+        group['bands'] = [
+            {'label': label, 'color': color, 'symbol': symbol, 'style': category, 'paths': []}
+            for category, (label, color, symbol) in PROJECT_STYLES.items()
+            if any(place['category'] == category for place in markers[stage])
+        ]
         groups.append(group)
     return groups
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--scenes', type=Path, default=Path('build'),
+                        help='složka build obsahující zdrojové scény izomapy')
+    options = parser.parse_args()
     with ThreadPoolExecutor(max_workers=len(ITEMS)) as pool:
         downloaded = list(pool.map(fetch, ITEMS.items()))
     features = {key: values for key, values, _ in downloaded}
@@ -294,7 +385,7 @@ def main():
         },
     ]
     with ThreadPoolExecutor(max_workers=3) as pool:
-        h = pool.submit(heritage, coverage)
+        h = pool.submit(heritage, coverage, options.scenes)
         a = pool.submit(art, coverage)
         p = pool.submit(projects, coverage)
         groups.extend([h.result(), a.result(), *p.result()])

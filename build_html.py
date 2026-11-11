@@ -48,24 +48,32 @@ def postav_vrstvy():
     if not path.is_file():
         raise SystemExit('Chybí datové vrstvy. Spusť python -m nastroje.komarov_vrstvy.')
     data = json.loads(path.read_text(encoding='utf-8'))
-    shutil.copyfile(path, 'site/tematicke-vrstvy.json')
+    if Path('assets/komarov-mistni.json').is_file():
+        from nastroje.komarov_mistni import local_groups
+        groups, town = local_groups(Path('site'))
+        data['groups'].extend(groups)
+        data['town'] = town
+    Path('site/tematicke-vrstvy.json').write_text(
+        json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     for ext in ('css', 'js'):
         shutil.copyfile(f'web/tematicke-vrstvy.{ext}', f'site/tematicke-vrstvy.{ext}')
+    shutil.copyfile('web/komarov-zvirata.js', 'site/komarov-zvirata.js')
     groups = {group['id']: group for group in data['groups']}
-    keys = ('cadastre', 'flood', 'noise', 'heritage', 'art', 'projects', 'planned')
+    keys = ('cadastre', 'flood', 'noise', 'heritage', 'art', 'projects', 'planned', 'events', 'gastro', 'farm')
     ordered = [groups[key] for key in keys if key in groups]
     controls = []
     sections = []
     for group in ordered:
         key, title = E(group['id']), E(group['name'])
-        controls.append(f'<label><input type="checkbox" data-theme="{key}"> {title}</label>')
+        checked = ' checked' if key == 'farm' else ''
+        controls.append(f'<label><input type="checkbox" data-theme="{key}"{checked}> {title}</label>')
         sources = ''.join(
             f'<li><a href="{E(source["url"])}">{E(source["name"])}</a> · {E(source["date"])}</li>'
             for source in group['sources']
         )
         sections.append(
             f'<section id="{key}"><h2>{title}</h2><p>{E(group["description"])}</p>'
-            f'<small>{E(group["credit"])} · CC BY'
+            f'<small>{E(group["credit"])} · {E(group.get("license", "CC BY"))}'
             + (f' · Počet bodů ve výřezu {len(group["markers"])}' if 'markers' in group else '')
             + f'</small><ul>{sources}</ul></section>'
         )
@@ -77,7 +85,7 @@ def postav_vrstvy():
                                        encoding='utf-8')
     return {
         'THEMATIC_CSS': '<link rel="stylesheet" href="tematicke-vrstvy.css">',
-        'THEMATIC_SCRIPT': '<script src="tematicke-vrstvy.js"></script>',
+        'THEMATIC_SCRIPT': '<script src="komarov-zvirata.js"></script><script src="tematicke-vrstvy.js"></script>',
         'THEMATIC_MAP': ('<svg id="thematic-map" aria-hidden="true" style="display:none"></svg>'
                          '<div id="thematic-markers" role="group" aria-label="Body datových vrstev"></div>'),
         'THEMATIC_PANEL': (
@@ -85,6 +93,8 @@ def postav_vrstvy():
             '<div class="thematic-controls" id="thematic-controls">'
             + ''.join(controls)
             + '<div id="thematic-status" role="status"></div>'
+            '<details id="thematic-events" hidden><summary>Nejbližší akce v mapě</summary>'
+            '<p id="thematic-events-status"></p><ul id="thematic-event-list"></ul></details>'
             '<div class="thematic-legend" id="thematic-legend" role="region" aria-label="Legenda" hidden></div></div>'
         ),
     }

@@ -1,5 +1,27 @@
 # Izomapa Komárova – přehled změn
 
+## 11. 11. 2026 – stavby, památky a místní život
+
+Vydání navazuje na místní revizi `5415776` a původní izomapu [98c4421](https://github.com/adamklatovsky/izomapa/commit/98c4421fd2fad0ae5ed2d53d63afb244c1592d7a).
+
+### Co přibylo v mapě
+
+- **Stavby v realizaci.** Všech 26 ploch se šrafuje oranžově a v místě je symbol jeřábu. Kliknutí do plochy nebo na symbol otevře kartu. Jeřáb značí projekt v realizaci, jeho poloha je ilustrační. [Brno Brzo](https://data.brno.cz/datasets/87078374aef145fa8492c76dfd335201)
+- **Plánované stavby.** Nové barvy oddělují 16 veřejných či městských záměrů, 25 soukromých záměrů a jeden z participativního rozpočtu. Pod stejným přepínačem zůstává ruční model Dornychu jako 26. soukromá značka. Ostatní projekty mají evidovanou plochu a odkaz na dostupné podklady. [Co bude, Brno?](https://cobude.brno.cz/)
+- **Památky.** Z 36 karet má 27 oficiální plochu ochrany a 19 navíc zlatý obrys u okapů spárovaných budov. U kostela sv. Jiljí se nadále otevírá původní příběh. Karty odkazují na podrobnosti a případné fotografie v Památkovém katalogu. [Mapa památkové péče](https://gis.brno.cz/mapa/pamatkova-pece/)
+- **Počasí.** V horní části panelu je modelová teplota, stav počasí, vítr a čas údaje. Obnova každých 15 minut, při výpadku se poslední údaj označí. Ruční režimy počasí zůstávají dostupné. Výpočet denního osvětlení používá souřadnice Brna. [Open-Meteo](https://open-meteo.com/en/docs)
+- **Chystané akce.** Vlastní přepínač, značky podle místa a chronologický seznam. Místní pozvánky doplňuje výřez kalendáře TIC BRNO pro příštích 60 dní. Při vydání je v přehledu 20 akcí. Při výpadku je k dispozici snímek dat a ukončené akce se skryjí. [Akce TIC BRNO](https://data.brno.cz/datasets/mestobrno::akce-events)
+- **Radnice Brno-jih.** Karta budovy a vyhledání podle názvu otevřou údaje úřadu, akce radnice, rozbalitelné aktuality, úřední desku a kontakty. Aktuální titulky se načítají z webu městské části, u místních oznámení jsou doplněna stručná shrnutí a odkazy. [MČ Brno-jih](https://jih.brno.cz/)
+- **Jídlo a pití.** 23 karet z Komárova a blízkého okolí. Místa lze hledat názvem a nabídka odkazuje na web nebo veřejný lístek, pokud je dohledatelný. Soupis vychází z mapových bodů a místních zdrojů. U některých provozů byla dohledatelná jen základní nabídka či typ provozu. Body se zastaralou adresou, nesouvisejícím webem nebo nepotvrzeným provozem nejsou vydávané za ověřené podniky.
+- **Jižanský dvorek.** Při přiblížení se zobrazí devět vlastních pixelových figurek. Každá má kartu s informací o zvířeti. Výběh je odvozený z mapy a rozmístění figurek přibližné. [Jižanský dvorek](https://biotopbrno.cz/jizansky-dvorek.php)
+- **Data a zdroje.** Doplněny zdroje nových vrstev i přehled možností pro další rozšíření. [Brno 2000 – Data](https://brno2000.cz/data)
+
+### Zachované úpravy a ověření
+
+- Beze změny jsou obě zdrojové scény, 860 dlaždic včetně varianty Dornychu, 23 místopisných karet, ručně upravené stavby, střechy, mosty a data MHD. Nové vrstvy se kreslí nad izomapou.
+- Ověřeno v prohlížeči na aktuálním vydání. Kontrola pokrývá zobrazení počasí, legendu a karty staveb, památkový obrys a příběh kostela, vyhledání radnice a podniku, rozbalení úřední aktuality, seznam akcí, figurky ve výběhu a stránku Data.
+- Místní popisky jsou v `assets/komarov-mistni.json`. Snímek akcí a úředních titulků lze obnovit příkazem `python -m nastroje.komarov_mistni`. Při obnově dat památek použij `python -m nastroje.komarov_vrstvy --scenes <složka build>`, následně `python build_html.py`.
+
 ## 10. 11. 2026 – památky, drobná architektura a stavební projekty
 
 Vydání navazuje na původní izomapu [98c4421](https://github.com/adamklatovsky/izomapa/commit/98c4421fd2fad0ae5ed2d53d63afb244c1592d7a) a místní revizi `6f6deb8`.

@@ -7,6 +7,7 @@ import json
 import pathlib
 import re
 import socket
+import sys
 import threading
 import time
 from urllib.error import URLError
@@ -48,6 +49,30 @@ class Flights:
             return self.payload
 
 
+class LocalUpdates:
+    def __init__(self, source, site, config):
+        # Archiv vydání má místní modul ve zdrojové složce.
+        sys.path.insert(0, str(source))
+        try:
+            from nastroje.komarov_mistni import refresh
+        finally:
+            sys.path.pop(0)
+        self.refresh = refresh
+        self.config = config
+        self.camera = json.loads((site / 'overlay.json').read_text(encoding='utf-8'))['cam']
+        self.lock = threading.Lock()
+        self.expires = 0
+        self.payload = b'{}'
+
+    def get(self):
+        with self.lock:
+            if time.monotonic() >= self.expires:
+                data = self.refresh(self.config, self.camera)
+                self.payload = json.dumps(data, ensure_ascii=False).encode('utf-8')
+                self.expires = time.monotonic() + (900 if data else 120)
+            return self.payload
+
+
 class MapServer(http.server.ThreadingHTTPServer):
     allow_reuse_address = not hasattr(socket, 'SO_EXCLUSIVEADDRUSE')
 
@@ -58,8 +83,9 @@ class MapServer(http.server.ThreadingHTTPServer):
 
 
 class MapHandler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, flights=None, **kwargs):
+    def __init__(self, *args, flights=None, updates=None, **kwargs):
         self.flights = flights
+        self.updates = updates
         super().__init__(*args, **kwargs)
 
     def end_headers(self):
@@ -67,9 +93,11 @@ class MapHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def send_head(self):
-        if urlsplit(self.path).path == '/api/flights' and self.flights:
+        path = urlsplit(self.path).path
+        service = {'/api/flights': self.flights, '/api/aktualne': self.updates}.get(path)
+        if service:
             import io
-            payload = self.flights.get()
+            payload = service.get()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Content-Length', str(len(payload)))
@@ -105,10 +133,14 @@ def main():
     if not tiles.is_file() or not (site / 'index.html').is_file():
         raise SystemExit(f'Vydání mapy není úplné. Složka: {site}')
     version = json.loads(tiles.read_text(encoding='utf-8')).get('ver', 'local')
-    config_path = release / 'zdroj' / 'mesto.json'
+    source = release / 'zdroj'
+    if not source.is_dir():
+        source = release
+    config_path = source / 'mesto.json'
     config = json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
     flights = Flights(config['stred']) if config.get('letadla') else None
-    handler = functools.partial(MapHandler, directory=str(site), flights=flights)
+    updates = LocalUpdates(source, site, config) if (source / 'nastroje/komarov_mistni.py').is_file() else None
+    handler = functools.partial(MapHandler, directory=str(site), flights=flights, updates=updates)
     if options.port and serves_version(options.port, version):
         url = local_url(options.port, version)
         print(f'Komarov - verze {version} uz bezi.\n{url}', flush=True)

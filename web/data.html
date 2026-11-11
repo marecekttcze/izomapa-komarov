@@ -10,6 +10,8 @@ body { margin: 0; }
 main { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
 h1, h2, p { margin: 0 0 .7rem; }
 h1 { margin-top: 1.25rem; color: #d0e395; }
+details.research { margin-top: 1rem; }
+details.research summary { color: #d0e395; cursor: pointer; font-weight: bold; }
 section { background: #222d41; border: 1px solid #465775; padding: 1rem 1.2rem; margin: 1rem 0; }
 a { color: #c1dc8b; text-underline-offset: .18em; }
 a:focus-visible { outline: 2px solid #ffe183; outline-offset: 3px; }
@@ -22,13 +24,32 @@ small { color: #b7c6d9; }
 <main>
 <a href="../">‹ Zpět na mapu</a>
 <h1>Data mapy Komárova</h1>
-<p>Datové vrstvy pokrývají stejný výřez jako izomapa. Tento výřez byl stažen {{DATE}}. Geometrie je oříznutá a zjednodušená pro izometrické zobrazení.</p>
+<p>Geometrie je oříznutá na výřez izomapy a zjednodušená pro zobrazení. Datum základních vrstev je {{DATE}}. Datum a způsob obnovy dalších podkladů jsou uvedené u jednotlivých vrstev.</p>
 {{GROUPS}}
+<section>
+<h2>Informace z radnice</h2>
+<p>Karta Úřadu městské části Brno-jih ukazuje rozklikatelné titulky z webu městské části, místní pozvánky a odkazy na úřední desku. Při výpadku jsou k dispozici uložená oznámení a odkazy na původní stránky.</p>
+<ul>
+<li><a href="https://jih.brno.cz/aktuality">Aktuality MČ Brno-jih</a></li>
+<li><a href="https://jih.brno.cz/kalendar-akci">Kalendář akcí</a></li>
+<li><a href="https://jih.brno.cz/uredni-deska">Úřední deska</a></li>
+</ul>
+</section>
 <section>
 <h2>Základní izomapa</h2>
 <p>Budovy, cesty, adresy, voda a zeleň vycházejí z <a href="https://overturemaps.org/">Overture Maps</a> a <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Terén vychází z <a href="https://registry.opendata.aws/terrain-tiles/">Terrarium</a> a podklady k budovám, střechám a zeleni z <a href="https://geoportal.cuzk.gov.cz/">ČÚZK</a>. Zdroje místopisných příběhů jsou přímo v kartách míst.</p>
-<p>Jízdní řády poskytují <a href="https://kordis-jmk.cz/gtfs/">IDS JMK</a> a <a href="https://portal.cisjr.cz/pub/draha/celostatni/szdc/2026/">CIS JŘ</a>. Letadla využívají <a href="https://adsb.lol/">adsb.lol</a>.</p>
+<p>Jízdní řády poskytují <a href="https://kordis-jmk.cz/gtfs/">IDS JMK</a> a <a href="https://portal.cisjr.cz/pub/draha/celostatni/szdc/2026/">CIS JŘ</a>. Letadla využívají <a href="https://adsb.lol/">adsb.lol</a>. Teplota, podmínky a vítr pro střed mapy se obnovují každých 15 minut z <a href="https://open-meteo.com/en/docs">Open-Meteo</a> (modelové hodnoty, CC BY 4.0).</p>
 </section>
+<details class="research">
+<summary>Podklady pro další rozšíření</summary>
+<p><a href="https://brno2000.cz/data">Brno 2000</a> je srovnávací mapa. Popisuje šrafování rozestavěných ploch, zvýraznění střech památek, živou dopravu i přehled akcí.</p>
+<ul>
+<li><strong>Podoba vybraných budov.</strong> Městský model LOD2 obsahuje střechy a některé věže či nástavby. Z něj lze zpřesnit jednotlivé stavby a ponechat přednost místním ručním modelům. Budoucí podoba vyžaduje samostatný podklad ke konkrétnímu projektu. <a href="https://gis.brno.cz/ost/edas/public/agp-04d59af8fdbe48b49fd167b5cc3cbb63">3D model města Brna</a> · <a href="https://cobude.brno.cz/projekt/nova-ctvrt-trnita/">Nová čtvrť Trnitá</a></li>
+<li><strong>Pohyb a omezení.</strong> Polohy vozidel IDS JMK lze propojit s čísly linek z jízdních řádů. Uzavírky a výkopy mají vlastní datové zdroje a termíny. <a href="https://data.brno.cz/datasets/e8aa121910df41bb9a28e4ca34a263c7">Polohy vozidel</a> · <a href="https://gis.brno.cz/mapa/kvp-uzavirky/">Uzavírky a výkopy</a></li>
+<li><strong>Proměna nábřeží.</strong> Protipovodňová opatření na Svratce a Svitavě a obnova Staré Ponávky mají podklady po stavebních objektech. Ty se hodí pro detailnější zobrazení cest, břehů a pobytových míst. <a href="https://gis.brno.cz/ost/edas/public/MAPA_VODA_V_BRNE">Voda v Brně</a></li>
+<li><strong>Komárov v čase.</strong> Archiv ortofot umožňuje porovnat zástavbu a říční krajinu od roku 1953. Doplnit ho mohou příběhy staveb, které už v mapě máme. <a href="https://gis.brno.cz/mapa/historicka-ortofota/">Historická ortofota Brna</a> · <a href="https://www.bam.brno.cz/">Brněnský architektonický manuál</a></li>
+</ul>
+</details>
 </main>
 </body>
 </html>

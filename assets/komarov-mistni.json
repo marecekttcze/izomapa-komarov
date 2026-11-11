@@ -1,0 +1,403 @@
+{
+  "verified": "2026-11-11",
+  "town": {
+    "title": "Úřad městské části Brno-jih",
+    "at": [
+      49.174577,
+      16.623104
+    ],
+    "address": "Mariánské náměstí 152/13, Komárov",
+    "text": "Radnice Brno-jih sídlí na Mariánském náměstí. Úřední hodiny úřadu jsou v pondělí a ve středu 8:00–17:00.",
+    "links": [
+      [
+        "Kalendář akcí",
+        "https://jih.brno.cz/kalendar-akci"
+      ],
+      [
+        "Aktuality",
+        "https://jih.brno.cz/aktuality"
+      ],
+      [
+        "Úřední deska",
+        "https://jih.brno.cz/uredni-deska"
+      ],
+      [
+        "Kontakty a úřední hodiny",
+        "https://jih.brno.cz/kontakty"
+      ]
+    ]
+  },
+  "events": [
+    {
+      "title": "Mikuláš a čert na Brno-jihu",
+      "date": "2026-12-05",
+      "time": "15:00",
+      "at": [
+        49.174577,
+        16.623104
+      ],
+      "address": "Radnice Brno-jih, Mariánské náměstí 152/13",
+      "town": true,
+      "text": "Rodinné mikulášské setkání přímo na radnici. Termín zveřejnila městská část na titulní stránce.",
+      "url": "https://jih.brno.cz/"
+    }
+  ],
+  "news": [
+    {
+      "title": "Plánovaná odstávka elektřiny v Komárově",
+      "date": "2026-11-03",
+      "text": "Odstávka je naplánovaná na 23. listopadu 2026 od 8 do 15 hodin. Rozpis dotčených odběrných míst je v oznámení.",
+      "url": "https://jih.brno.cz/w/preruseni-dodavky-elektricke-energie-brno-komarov-dne-23-11-2026"
+    },
+    {
+      "title": "Upozornění na ořez dřevin u elektrického vedení",
+      "date": "2026-11-04",
+      "text": "Městská část zveřejnila upozornění správce distribuční sítě pro vlastníky a uživatele pozemků.",
+      "url": "https://jih.brno.cz/w/upozorneni-vlastnikum-ci-uzivatelum-nemovitosti-pozemku-na-potrebu-orezu-prip-odstraneni-drevin"
+    },
+    {
+      "title": "Uzavírka v Železniční ulici",
+      "date": "2026-10-27",
+      "text": "Rozsah a podmínky dopravního omezení uvádí oznámení městské části.",
+      "url": "https://jih.brno.cz/w/uzavirka-ul-zeleznicni"
+    }
+  ],
+  "farm": [
+    [
+      "bird",
+      "Vodní ptáci",
+      [
+        49.17298,
+        16.61737
+      ],
+      "Ptačí část farmy obývají například husy, bernešky a kachny. Provozovatel uvádí i bažanty, perličky, kohouty a holuby."
+    ],
+    [
+      "pig",
+      "Prase",
+      [
+        49.17276,
+        16.61772
+      ],
+      "Na dvorku chovají domácí, divoká i zakrslá prasata. Provozovatel zmiňuje prasátko Piginu."
+    ],
+    [
+      "goat",
+      "Koza",
+      [
+        49.17258,
+        16.61807
+      ],
+      "Na farmě jsou různá plemena koz, mimo jiné angorské a kamerunské."
+    ],
+    [
+      "sheep",
+      "Ovce",
+      [
+        49.17242,
+        16.61786
+      ],
+      "Provozovatel uvádí například ovce valašky, romanovské a jákobovy. Jedna z pojmenovaných ovcí je Světluše."
+    ],
+    [
+      "pony",
+      "Poník",
+      [
+        49.17228,
+        16.61802
+      ],
+      "Poník patří mezi obyvatele hlavní části farmy."
+    ],
+    [
+      "cow",
+      "Skotský náhorní skot",
+      [
+        49.17211,
+        16.6182
+      ],
+      "Highlandský skot poznáš podle dlouhé srsti a širokých rohů."
+    ],
+    [
+      "deer",
+      "Daněk",
+      [
+        49.17193,
+        16.61857
+      ],
+      "Daňci sdílejí podle provozovatele jednu zónu s klokany."
+    ],
+    [
+      "kangaroo",
+      "Klokan Bennettův",
+      [
+        49.17183,
+        16.61884
+      ],
+      "Na dvorku chovají klokany Bennettovy. Provozovatel zmiňuje Vikiho a Skippyho."
+    ],
+    [
+      "donkey",
+      "Osel",
+      [
+        49.17142,
+        16.61834
+      ],
+      "Oslíci mají vlastní část farmy. Na webu dvorku jsou uvedení Benedikt a Pavlík."
+    ]
+  ],
+  "gastro": [
+    {
+      "title": "Hrnček",
+      "kind": "Kavárna a pražírna",
+      "address": "Mariánské náměstí 674/8",
+      "at": [
+        49.175862,
+        16.620927
+      ],
+      "text": "Pražírna Liškafé u konečné tramvaje. Vedle zrn na espresso tu vybírají kávy na filtr, včetně netradičně fermentovaných šarží.",
+      "url": "https://www.liskafe.info/o-nas/"
+    },
+    {
+      "title": "Domácí jídelna Komárov",
+      "kind": "Jídelna",
+      "address": "Mariánské náměstí 1",
+      "at": [
+        49.1741397,
+        16.6222167
+      ],
+      "text": "Rodinná jídelna Patlokových zveřejňuje týdenní rozpis českých obědů. Obvykle je na výběr polévka a několik hotovek.",
+      "url": "https://jidelna-komarov.cz/"
+    },
+    {
+      "title": "Pizzerie La Cristina",
+      "kind": "Pizzerie a rozvoz",
+      "address": "Mariánské náměstí 3",
+      "at": [
+        49.1741828,
+        16.6209142
+      ],
+      "text": "Pizza s rozvozem, v nabídce je například sýrová pizza na pomodoru. Lístek zahrnuje i burgery.",
+      "url": "https://www.firmy.cz/detail/13772564-pizzerie-la-cristina-brno-komarov.html"
+    },
+    {
+      "title": "Restaurace Sparta Brno",
+      "kind": "Restaurace",
+      "address": "Mariánské náměstí 3",
+      "at": [
+        49.1742687,
+        16.6214103
+      ],
+      "text": "Hospoda na Mariánském náměstí se stejnou adresou jako pizzerie La Cristina. Pro aktuální nabídku slouží odkaz na lístek v profilu.",
+      "url": "https://menunet.cz/cz/jihomoravsky-kraj/komarov/"
+    },
+    {
+      "title": "Pivnice U Mikešů",
+      "kind": "Pivnice",
+      "address": "Lužná 7",
+      "at": [
+        49.1760824,
+        16.6235285
+      ],
+      "text": "Pivnice u kostela sv. Jiljí se zahrádkou. Provozovna uvádí teplou kuchyni, pizzu a jídla z grilu.",
+      "url": "https://www.firmy.cz/detail/2195274-restaurace-u-mikesu-brno-komarov.html"
+    },
+    {
+      "title": "Sladko Brno",
+      "kind": "Zakázková cukrářská výroba",
+      "address": "Černovická 2c",
+      "at": [
+        49.1764508,
+        16.6245653
+      ],
+      "text": "Dorty na objednávku. U narozeninového dortu se dá zvlášť vybrat korpus, krém a náplň. Dělají i menší bento dorty.",
+      "url": "https://sladkobrno.cz/narozeninove-dorty"
+    },
+    {
+      "title": "Restaurace Terasa",
+      "kind": "Restaurace",
+      "address": "Hněvkovského 26",
+      "at": [
+        49.1719612,
+        16.6232339
+      ],
+      "text": "Krytá terasa u sportovišť. Stálý lístek nabízí pizzu Diavola, burgery i tortilly s domácí tatarkou.",
+      "url": "https://terasabrno.cz/component/content/featured?id=featured"
+    },
+    {
+      "title": "Bistrobar Komec",
+      "kind": "Bistro u sportoviště",
+      "address": "Hněvkovského 62c",
+      "at": [
+        49.16967,
+        16.623716
+      ],
+      "text": "Na čepu uvádějí Komárovský ležák 11°. K jídlu mají panini, pizzu a domácí sladké pečivo. V sezóně je k dispozici krytá zahrádka.",
+      "url": "https://www.komec.cz/bistro-a-bar/"
+    },
+    {
+      "title": "Občerstvení U Lampy",
+      "kind": "Občerstvení u cyklostezky",
+      "address": "Hněvkovského 62d",
+      "at": [
+        49.1691011,
+        16.6228979
+      ],
+      "text": "Zastávka přímo u cyklostezky Brno–Vídeň. Provozovatel restaurace Za Hotelem ji uvádí mezi svými provozy.",
+      "url": "https://www.edb.cz/firma-895858-rektorik-brno"
+    },
+    {
+      "title": "Občerstvení U řeky",
+      "kind": "Občerstvení",
+      "address": "Dufkovo nábřeží 3",
+      "at": [
+        49.1715224,
+        16.6195027
+      ],
+      "text": "Rychlé občerstvení na druhém břehu Svratky, kousek od Jižanského dvorku.",
+      "url": "https://mapy.info-brno.cz/?id=889477"
+    },
+    {
+      "title": "Restaurace na Hasičce",
+      "kind": "Restaurace",
+      "address": "Jeneweinova 4",
+      "at": [
+        49.1783906,
+        16.6205402
+      ],
+      "text": "Česká kuchyně s polední nabídkou a možností jídla s sebou. Vlastní jídelní lístek je na webu restaurace.",
+      "url": "https://nahasicce.cz/?lang=cs"
+    },
+    {
+      "title": "Vinotéka na Hasičce",
+      "kind": "Vinotéka",
+      "address": "Jeneweinova 4",
+      "at": [
+        49.1783714,
+        16.620569
+      ],
+      "text": "Rozlévaná vína, čepované pivo, spritz a drobné občerstvení. V létě má posezení venku.",
+      "url": "https://vinotekanahasicce.cz/"
+    },
+    {
+      "title": "Vinotéka Roučí",
+      "kind": "Vinotéka",
+      "address": "Mariánské náměstí",
+      "at": [
+        49.1741113,
+        16.6220118
+      ],
+      "text": "Místní prodej vína u Mariánského náměstí. Veřejně dostupnou nabídku konkrétních vín se nepodařilo ověřit.",
+      "url": "https://www.openstreetmap.org/?mlat=49.174111&mlon=16.622012#map=19/49.174111/16.622012"
+    },
+    {
+      "title": "Bernard Bar Brno",
+      "kind": "Pivní bar a restaurace",
+      "address": "Svatopetrská 7",
+      "at": [
+        49.180367,
+        16.6221666
+      ],
+      "text": "Grilovaná jídla a polední menu. Kromě stálých piv Bernard má podnik rotující pípu pro pivní speciály.",
+      "url": "https://www.bernardbar.cz/"
+    },
+    {
+      "title": "Bon Ami",
+      "kind": "Restaurace",
+      "address": "Komárovská 7",
+      "at": [
+        49.181168,
+        16.6195579
+      ],
+      "text": "Menší restaurace s českými hotovkami a poledním menu. Komárovský pivovar Stern ji uvádí mezi místy, kde lze jeho pivo ochutnat.",
+      "url": "https://pivovarstern.cz/"
+    },
+    {
+      "title": "MyRaw Food Brno",
+      "kind": "Zakázková výroba a catering",
+      "address": "Komárovská 11",
+      "at": [
+        49.18108,
+        16.61964
+      ],
+      "text": "Brněnská výrobna raw specialit značky My Raw Food. Podnik uvádí místní výrobu a objednávky.",
+      "url": "https://www.myraw.cz/brno/"
+    },
+    {
+      "title": "Pivovar Stern s.r.o.",
+      "kind": "Řemeslný pivovar a výdej",
+      "address": "Komárovská 16",
+      "at": [
+        49.1806355,
+        16.6191162
+      ],
+      "text": "Místní pivovar s prodejem a výdejem objednávek přímo v Komárovské. V nabídce střídá svrchně kvašená piva a ležáky.",
+      "url": "https://pivovarstern.cz/"
+    },
+    {
+      "title": "Restaurace Za Hotelem",
+      "kind": "Restaurace",
+      "address": "Bratří Žůrků 5",
+      "at": [
+        49.173717,
+        16.6301171
+      ],
+      "text": "Restaurace Za Hotelem u kolejí. Provozovatel uvádí obědová menu, hotová jídla i samostatný výběr polévek.",
+      "url": "https://www.edb.cz/firma-895858-rektorik-brno"
+    },
+    {
+      "title": "By The Way",
+      "kind": "Restaurace",
+      "address": "Vodařská 2",
+      "at": [
+        49.1761235,
+        16.616736
+      ],
+      "text": "Středomořská kuchyně, například krevety na bílém víně a česneku. U restaurace je dětský koutek i sezónní zahrádka.",
+      "url": "https://www.btwrestaurace.cz/menu"
+    },
+    {
+      "title": "Český mekáč U Medvěda",
+      "kind": "Občerstvení",
+      "address": "Masná 9",
+      "at": [
+        49.183179,
+        16.6264059
+      ],
+      "text": "Okénko s českými řízky, smaženým sýrem a bramborovým salátem. Provozovatel uvádí pobočku přímo v Masné.",
+      "url": "https://www.ceskymekac.cz/"
+    },
+    {
+      "title": "Stop Cafe CZ",
+      "kind": "Občerstvení na cestu",
+      "address": "Hněvkovského",
+      "at": [
+        49.165529,
+        16.629812
+      ],
+      "text": "Provoz konceptu Stop Cafe u čerpací stanice. Kromě kávy značka nabízí čerstvě připravované bagety a rychlé občerstvení.",
+      "url": "https://stopcafe.cz/"
+    },
+    {
+      "title": "Restaurace Na Dornychu",
+      "kind": "Restaurace",
+      "address": "Dornych 120",
+      "at": [
+        49.182287,
+        16.621161
+      ],
+      "text": "Menší restaurace na Dornychu. Profil obsahuje fotky jídelního lístku, aktuální speciality se mohou měnit.",
+      "url": "https://menunet.cz/place/IuOpnABl8vMN9jQSlwoq6t/"
+    },
+    {
+      "title": "Saunička",
+      "kind": "Akademický klub",
+      "address": "Za kolejemi bratří Žůrků",
+      "at": [
+        49.173654,
+        16.629978
+      ],
+      "text": "Místní tip od autora mapy: akademický klub a výborné Starobahno.",
+      "url": ""
+    }
+  ]
+}

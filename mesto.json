@@ -8,6 +8,8 @@
   "podtitul": "Brněnský Komárov a blízké okolí ve stylu SimCity 2000.",
   "popis": "Izometrická pixel-art mapa brněnského Komárova a okolí z otevřených dat. Roční období, den a noc, počasí a MHD podle jízdních řádů IDS JMK.",
   "url": "",
+  "pocasi": true,
+  "vitr": true,
   "stred": [
     16.6245,
     49.1821
