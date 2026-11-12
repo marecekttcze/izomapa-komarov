@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 12. 11. 2026 večer – denní doba a přesnější adresy
+
+- Aktualizována původní izomapa z revize `34b7b03` na [d37658b](https://github.com/adamklatovsky/izomapa/commit/d37658b1c5205771e485e821cf28058c08268435).
+- Režim **Podle skutečného času** počítá polohu Slunce ze souřadnic Komárova. Ruční změna denní doby na mobilu vypne skutečný čas. Sdílené odkazy zachovávají soumrak i noc.
+- U 210 staveb doplněna část obce do adres bez názvu ulice podle ČÚZK. Změna je v kartě budovy i ve vyhledávání. Zobrazení názvů čtvrtí se v Komárově řídí stávajícími daty Overture, nová záloha z ČÚZK platí pro mapy, kde tyto čtvrti chybí.
+- Tři kaple se zobrazují pod vlastním názvem. Název **Kaple Vzkříšení** u kostela sv. Jiljí je místní oprava podle [Památkového katalogu NPÚ](https://iispp.npu.cz/mis_public/documentDetail.htm?id=1616733).
+- Generátor nově umisťuje střešní nástavbu jen na vybraný díl dominanty a ošetřuje samostatné dominanty bez věží i čtverce bez obytných ulic.
+- Starý a nový generátor sestavily obě geometrické scény shodně s vydanou mapou. Při této kontrole jsme vynechali přepočet textur a světelných map, který na tomto počítači narazil na dostupnou paměť. Všech 860 vydaných dlaždic se shoduje podle kontrolního součtu. Zachovány ruční modely, střechy, mosty, místní karty, vrstvy, data MHD i zvířata. Prošlo 20 testů v Pythonu, dvě sady testů v JavaScriptu a kontrola mapy v Chromu na počítači i v mobilním zobrazení.
+
 ## 12. 11. 2026 – ikony vrstev a ovládání
 
 - Hrnček se na mapě zobrazuje po zapnutí vrstvy **Jídlo a pití**. Karta kavárny a její dohledání podle názvu zůstávají dostupné.
