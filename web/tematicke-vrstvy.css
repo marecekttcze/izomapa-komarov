@@ -36,7 +36,11 @@
   width: 17px; height: 9px; border: 1px dashed var(--band-color); background: color-mix(in srgb, var(--band-color) 30%, transparent);
 }
 .thematic-sample-construction { border-style: solid; background: repeating-linear-gradient(-45deg, transparent 0 2px, var(--band-color) 2px 3px, transparent 3px 5px); }
-.thematic-pin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; vertical-align: middle; }
+.thematic-pin svg, .thematic-sample-point svg {
+  width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; vertical-align: middle;
+}
+.thematic-sample-point svg { width: 12px; height: 12px; }
 
 #thematic-events { margin-top: 8px; padding: 6px 8px; background: #26344d; }
 #thematic-events summary { cursor: pointer; }
@@ -57,9 +61,3 @@
 .thematic-pin.featured-pin { z-index: 2; transform: translate(-50%, -100%); }
 .thematic-pin.featured-pin:hover, .thematic-pin.featured-pin:focus-visible { z-index: 3; }
 .featured-viewpoint { width: 19px; height: 19px; }
-.featured-coffee { width: 26px; height: 26px; font-size: 15px; }
-.featured-pin-label {
-  position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%);
-  padding: 3px 5px; color: #fff0c2; background: #192234; white-space: nowrap;
-  border: 1px solid #ffd797; border-radius: 2px; font: bold 12px/1 system-ui, sans-serif;
-}

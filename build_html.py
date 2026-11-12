@@ -121,7 +121,9 @@ def postav_vrstvy():
                          '<div id="thematic-markers" role="group" aria-label="Body datových vrstev"></div>'
                          + ('<div id="farm-animals" role="group" aria-label="Zvířata na Jižanském dvorku"></div>' if farm else '')),
         'THEMATIC_BUTTON': ('<button class="px-btn" type="button" data-map-panel aria-controls="thematic-panel" '
-                            'aria-expanded="false">Datové vrstvy</button>'),
+                            'aria-expanded="false"><svg class="map-tool-icon" viewBox="0 0 24 24" aria-hidden="true">'
+                            '<path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>'
+                            'Datové vrstvy</button>'),
         'THEMATIC_PANEL': (
             '<section id="thematic-panel" class="map-tool-panel" aria-label="Datové vrstvy" hidden>'
             '<div class="thematic-summary"><a href="./data/">Data a zdroje ↗</a></div>'

@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 12. 11. 2026 – ikony vrstev a ovládání
+
+- Hrnček se na mapě zobrazuje po zapnutí vrstvy **Jídlo a pití**. Karta kavárny a její dohledání podle názvu zůstávají dostupné.
+- Podniky rozlišují příbor, šálek, půllitr a sklenka. Další značky znázorňují památku, sochu, událost, stavbu nebo vyhlídku. Legenda používá stejné symboly u bodových vrstev.
+- Tlačítka **Datové vrstvy** a **Počasí** mají kromě textu ikonu vrstev a slunce.
+- Ověřena veřejná služba GIS Brna pro bodové záznamy NDIC. Vrací aktuální i plánované události, termíny a typ omezení. Odkaz je na stránce Data a zdroje. Pro použití v samostatné veřejné mapě je potřeba ověřit podmínky převzetí. [Katalog GIS Brna](https://gis.brno.cz/ost/edas/public/3c5ff253-35f3-4ac0-86ab-db9e06586552)
+- Původní izomapa je stále na revizi [34b7b03](https://github.com/adamklatovsky/izomapa/commit/34b7b03ffd69e544e0f2ce7a9bcf93985d8da773). Porovnáno všech 860 dlaždic, obě zdrojové scény, dopravní data a místní podklady. Ověřeno v prohlížeči na počítači a mobilu.
+
 ## 11. 11. 2026 večer – přednost na kruhových objezdech
 
 - Aktualizována původní izomapa z revize 3ffc9ab na [34b7b03](https://github.com/adamklatovsky/izomapa/commit/34b7b03ffd69e544e0f2ce7a9bcf93985d8da773).

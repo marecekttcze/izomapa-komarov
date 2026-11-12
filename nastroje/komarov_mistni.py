@@ -139,6 +139,25 @@ def group(key, title, description, credit, license_text, references, color, symb
     }
 
 
+GASTRO_STYLES = (
+    ('food', 'Jídlo', '#ffad8f'),
+    ('coffee', 'Káva', '#ffd797'),
+    ('beer', 'Pivo a bary', '#efd37a'),
+    ('wine', 'Víno', '#e6b5e0'),
+)
+
+
+def gastro_category(place):
+    kind = place['kind'].casefold()
+    if 'vinotéka' in kind or 'vinárna' in kind:
+        return 'wine'
+    if any(word in kind for word in ('pivnice', 'pivní', 'pivovar', 'akademický klub')):
+        return 'beer'
+    if any(word in kind for word in ('kavárna', 'výběrovou kávou', 'pražírna')):
+        return 'coffee'
+    return 'food'
+
+
 def local_groups(site):
     editorial = read_json(LOCAL)
     camera = read_json(site / 'overlay.json')['cam']
@@ -150,7 +169,7 @@ def local_groups(site):
         {'title': place['title'], 'xy': xy(place['at'], camera), 'text': place['text'],
          'rows': [['Adresa', place['address']], ['Druh', place['kind']]],
          'sources': links(('Nabídka nebo profil provozovny', place['url']), *place.get('links', [])),
-         **({'featured': True} if place.get('featured') else {})}
+         'category': gastro_category(place)}
         for place in editorial['gastro']
     ]
     # Posuny v metrech od středu skupiny. Každá figurka se drží ve svém výběhu.
@@ -181,6 +200,8 @@ def local_groups(site):
                   ('Bistro Od Vedle', 'https://www.bistroodvedle.cz/'),
               )], '#ffad8f', 'J', gastro),
     ]
+    groups[-1]['bands'] = [{'style': kind, 'label': label, 'color': color, 'paths': []}
+                           for kind, label, color in GASTRO_STYLES]
     animals = group('farm', 'Zvířata na Jižanském dvorku',
               'Devět skupin podle provozovatele zastupuje 31 figurek. Při přiblížení se pohybují ve výbězích. Jejich počet a rozmístění jsou ilustrační.',
               'Koupaliště Brno-jih, přispěvatelé OpenStreetMap', 'Poloha areálu ODbL',
@@ -194,13 +215,10 @@ def local_groups(site):
                           ('Poloha v OpenStreetMap', f"https://www.openstreetmap.org/node/{place['node']}"))}
         for place in editorial.get('viewpoints', [])
     ]
-    cafes = [dict(point, category='coffee', minScale=.16, mapLabel=point['title'])
-             for point in gastro if point.get('featured')]
     featured = {
-        'id': 'featured', 'name': 'Místa přímo v mapě', 'markers': viewpoints + cafes,
+        'id': 'featured', 'name': 'Místa přímo v mapě', 'markers': viewpoints,
         'bands': [
             {'style': 'viewpoint', 'color': '#d2edaa', 'symbol': '◉', 'label': 'Pozorování zvířat', 'paths': []},
-            {'style': 'coffee', 'color': '#ffd797', 'symbol': '☕︎', 'label': 'Kavárna', 'paths': []},
         ],
     }
     farm_overview = {

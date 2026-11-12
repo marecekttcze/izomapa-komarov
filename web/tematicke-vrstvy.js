@@ -1,5 +1,21 @@
 'use strict';
 
+const MAP_PIN_PATHS = {
+  food: 'M8 3v6m-3-6v4a3 3 0 0 0 6 0V3M8 9v12m9 0V3c-2 2-3 5-3 8h3',
+  coffee: 'M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a2 2 0 0 1 0 4h-2M3 21h17M8 3v2m5-2v2',
+  beer: 'M5 8v12h12V8m0 2h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M9 11v6m4-6v6M5 8a2 2 0 0 1 0-4 3 3 0 0 1 5-1 3 3 0 0 1 5 1 2 2 0 0 1 2 4H5Z',
+  wine: 'M7 3h10l1 6a6 6 0 0 1-12 0l1-6Zm0 5h10m-5 7v6m-4 0h8',
+  heritage: 'M3 8l9-5 9 5H3Zm2 3h14M6 11v7m6-7v7m6-7v7M3 21h18',
+  art: 'M9 9a3 3 0 1 1 6 0c0 2-1 3-2 4l2 3H9l2-3c-1-1-2-2-2-4ZM6 17h12v4H6Z',
+  events: 'M4 5h16v15H4Zm0 5h16M8 3v4m8-4v4m-8 7h2m4 0h2m-8 3h2',
+  construction: 'M3 21h10M8 21V4L2 9h20L8 4m9 5v7m-2 0h4',
+  public: 'M3 9l9-5 9 5H3Zm2 3v6m7-6v6m7-6v6M3 21h18',
+  private: 'M6 21V5h12v16m-8-12h1m3 0h1m-5 4h1m3 0h1m-3 4v4',
+  other: 'M5 5h14v14H5Zm7 3v8m-4-4h8',
+  viewpoint: 'M2 12s3-5 10-5 10 5 10 5-3 5-10 5-10-5-10-5Zm10-2a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z',
+  place: 'M12 21s-6-6-6-11a6 6 0 1 1 12 0c0 5-6 11-6 11Zm0-13a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z',
+};
+
 function initThematicLayers(project, version, select, focus) {
   const panel = document.getElementById('thematic-controls');
   const svg = document.getElementById('thematic-map');
@@ -20,6 +36,16 @@ function initThematicLayers(project, version, select, focus) {
   };
   const namespace = 'http://www.w3.org/2000/svg';
   const svgElement = name => document.createElementNS(namespace, name);
+  function pinIcon(name) {
+    const icon = svgElement('svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.dataset.icon = name;
+    const path = svgElement('path');
+    path.setAttribute('d', MAP_PIN_PATHS[name] || MAP_PIN_PATHS.place);
+    icon.append(path);
+    return icon;
+  }
   const world = svgElement('g');
   const pattern = svgElement('pattern');
   pattern.id = 'theme-works-hatch';
@@ -90,7 +116,10 @@ function initThematicLayers(project, version, select, focus) {
       sample.className = 'thematic-sample thematic-sample-' + band.style;
       sample.style.setProperty('--band-color', band.color);
       sample.setAttribute('aria-hidden', 'true');
-      if (band.symbol && band.style === 'point') sample.textContent = band.symbol;
+      if (band.style === 'point' || group.id === 'gastro') {
+        sample.classList.add('thematic-sample-point');
+        sample.append(pinIcon(band.style === 'point' ? group.id : band.style));
+      }
       row.append(sample, band.label);
       key.append(row);
     }
@@ -109,7 +138,7 @@ function initThematicLayers(project, version, select, focus) {
     }
     graphic.append(areas, roofs);
     const points = document.createElement('div');
-    const pinPoints = (group.markers || []).filter(point => group.id !== 'gastro' || !point.featured);
+    const pinPoints = group.markers || [];
     const occupied = new Set();
     const pins = pinPoints.map(point => {
       const style = group.bands.find(band => band.style === (point.category || 'point'));
@@ -119,23 +148,7 @@ function initThematicLayers(project, version, select, focus) {
       if (group.id === 'featured') button.classList.add('featured-pin', 'featured-' + point.category);
       button.title = point.title;
       button.setAttribute('aria-label', point.title);
-      if (point.category === 'construction') {
-        const crane = svgElement('svg');
-        crane.setAttribute('viewBox', '0 0 16 16');
-        crane.setAttribute('aria-hidden', 'true');
-        const lines = svgElement('path');
-        lines.setAttribute('d', 'M3 14h7M6 14V3l-4 3h12L6 3M12 6v5m-2 0h2');
-        crane.append(lines);
-        button.append(crane);
-      } else {
-        button.textContent = style.symbol;
-        if (point.mapLabel) {
-          const label = document.createElement('span');
-          label.className = 'featured-pin-label';
-          label.textContent = point.mapLabel;
-          button.append(label);
-        }
-      }
+      button.append(pinIcon(point.category || group.id));
       button.style.setProperty('--band-color', style.color);
       button.addEventListener('click', () => select(point));
       points.append(button);

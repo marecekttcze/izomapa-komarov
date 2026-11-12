@@ -158,6 +158,8 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
 .realtime { display: flex; gap: 8px; align-items: center; font-size: .82rem; color: var(--muted); margin-top: 6px; cursor: pointer; }
 .map-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .map-tools button { flex: 1 0 auto; min-height: 38px; }
+.map-tools button:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: .45rem; }
+.map-tools .map-tool-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .map-tools [aria-expanded="true"] { background: var(--tile); border-color: var(--grass); }
 .map-tool-panel { margin-top: 8px; padding: 8px 10px; background: #26344d; }
 .weather-now { color: var(--muted); font: .85rem/1.5 system-ui, sans-serif; }
@@ -295,7 +297,9 @@ dialog.help ol.vd-list { margin: 0; padding-left: 22px; } ol.vd-list li { margin
   <div id="mapTools" hidden>
     <div class="map-tools">
       {{THEMATIC_BUTTON}}
-      <button class="px-btn" id="weatherToggle" type="button" data-map-panel aria-controls="weatherNow" aria-expanded="false" hidden>Počasí</button>
+      <button class="px-btn" id="weatherToggle" type="button" data-map-panel aria-controls="weatherNow" aria-expanded="false" hidden>
+        <svg class="map-tool-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Počasí
+      </button>
     </div>
     {{THEMATIC_PANEL}}
     <section class="map-tool-panel weather-now" id="weatherNow" aria-label="Aktuální počasí" hidden>
