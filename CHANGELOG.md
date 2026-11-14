@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 14. 11. 2026 – chodci, semafory a hřiště
+
+- Původní izomapa přešla z revize `d37658b` na [a053a43](https://github.com/adamklatovsky/izomapa/commit/a053a434336dbcfbf1b4f9580118b154cff6dfd6).
+- Při přiblížení se po chodnících, pěších zónách, schodech, parkových cestách a náměstích pohybují ilustrační postavy. V obou čtvercích je dohromady 1 172 pěších úseků z dat Overture Maps a 13 pěších ploch. Další chodníky se odvozují z uliční sítě.
+- Auta v simulaci zastavují před červenou. Podklad obsahuje 56 bodů sdružených do 27 skupin křižovatek a přechodů. Výstražníky u přejezdu přes sousední koleje se ovládají společně. Zobrazené cykly semaforů jsou simulované.
+- Hřiště mají 3D houpačky, prolézačky, skluzavky a workoutové vybavení. Výřez OpenStreetMap obsahuje 30 dětských a 7 workoutových hřišť a 7 samostatně evidovaných prvků. Chybějící vybavení se rozmísťuje podle velikosti a tvaru plochy, takže poloha a typ některých prvků jsou orientační. [OpenStreetMap](https://www.openstreetmap.org/copyright)
+- Odkazy na sousední izomapy už po přechodu nezvýrazňují střed cílové obce. Komárov v tomto vydání nemá nastavené sousední mapy. Generátor rozlišuje velikost popisků obcí a místních částí tam, kde vychází z adres ČÚZK. Podklady Komárova dál obsahují tři názvy čtvrtí z Overture. Při opakovaném sestavení lze přeskočit nezměněné čtverce. Sestavení předtím obnoví úplnou kresbu Dornychu, aby šly znovu připravit obě podoby i s již vykresleným okolím. Zpracování ortofota zvládá i neúplné dlaždice na okraji.
+- Porovnali jsme obě scény, dlaždice všech ročních období i obou podob Dornychu, 4 653 karet staveb, 3 253 položek vyhledávání a místní vrstvy, zvířata a podklady IDS JMK. V obou scénách přibyly pouze modely hřišť. Z 860 dlaždic se kontrolním součtem shoduje 236 a po překreslení se změnilo 624. Prošlo 20 testů v Pythonu a dvě sady v JavaScriptu. V Chromu jsme ověřili zastavení a rozjezd auta u semaforu, ovládání chodců a místní funkce na počítači i v mobilním zobrazení.
+
 ## 12. 11. 2026 večer – denní doba a přesnější adresy
 
 - Aktualizována původní izomapa z revize `34b7b03` na [d37658b](https://github.com/adamklatovsky/izomapa/commit/d37658b1c5205771e485e821cf28058c08268435).

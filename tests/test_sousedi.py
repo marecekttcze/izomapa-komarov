@@ -53,7 +53,8 @@ class TestSousedi(unittest.TestCase):
         self.assertIn("kind: 'soused'", html)
         self.assertIn("n.el.hidden = !shown(n.k)", html)
         self.assertIn("neighborHref", html)
-        self.assertIn(",1`", html)
+        self.assertIn('${Number(lon).toFixed(5)},${km}`', html)
+        self.assertNotIn('${Number(lon).toFixed(5)},${km},1`', html)
 
     def test_build_html_with_neighbors(self):
         with tempfile.TemporaryDirectory() as td:

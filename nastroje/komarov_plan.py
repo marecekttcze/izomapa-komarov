@@ -124,9 +124,7 @@ def patch_pyramid(source, variant, names, descriptor):
                 day = SITE / descriptor['Url'] / path
                 alt = SITE / 'tiles/plan' / variant / path
                 alt.parent.mkdir(parents=True, exist_ok=True)
-                # Původní dlaždice zůstává obnovitelná i při přerušeném běhu.
-                if not alt.exists():
-                    shutil.copyfile(day, alt)
+                shutil.copyfile(day, alt)
                 image = np.array(Image.open(alt).convert('RGBA'))
                 segment = image[y - ay:endy - ay, x - ax:endx - ax]
                 segment[delta] = np.asarray(content.resize(dims, Image.Resampling.BOX, box=region))[delta]
@@ -173,12 +171,31 @@ def rebuild_previews(manifest):
         (folder / f'{season}.json').write_text(json.dumps(meta), encoding='utf-8')
 
 
+def restore_planned_tiles(path, manifest):
+    """Vrátí úplnou kresbu před dílčím renderem. Zálohy ponechá do přepisu."""
+    for variant, names in manifest.get('plan', {}).items():
+        descriptor = manifest[variant]['Image']
+        for name in names:
+            original = SITE / 'tiles/plan' / variant / name
+            shutil.copyfile(original, SITE / descriptor['Url'] / name)
+    if 'plan' in manifest:
+        del manifest['plan']
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        temporary.replace(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', nargs='?', type=Path, default=Path('build'))
     parser.add_argument('--prepared', action='store_true', help='použije již vyrenderované náhradní dlaždice')
+    parser.add_argument('--restore', action='store_true', help='vrátí úplnou kresbu pro další dílčí render')
     args = parser.parse_args()
     path = SITE / 'tiles.json'
+    if args.restore:
+        if path.is_file():
+            restore_planned_tiles(path, read_json(path))
+        return
     manifest = read_json(path)
     if manifest.get('plan'):
         raise SystemExit('V pyramidě už je varianta Dornychu. Nejdřív obnov původní kresbu.')
