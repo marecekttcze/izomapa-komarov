@@ -38,6 +38,6 @@ if [ "$(python -c 'import json; print(int(bool(json.load(open("mesto.json", enco
 else
   python preview.py
 fi
-python build_html.py
+if [ -f assets/vanoce.json ]; then ./vanoce.sh > /dev/null; else python build_html.py; fi
 echo "Hotovo. Náhled: npm run nahled  a otevři http://localhost:8000"
 echo "Izomapa je zdarma. Jestli ti ušetřila práci, kup autorovi kafe: https://donate.stripe.com/7sY7sE41Qg0C0DP5TY8g001 ☕"

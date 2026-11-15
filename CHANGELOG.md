@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 15. 11. 2026 – podpora vánoční výzdoby
+
+- Původní izomapa přešla z revize `a053a43` na [0c0faa9](https://github.com/adamklatovsky/izomapa/commit/0c0faa916b425b3871aa32c4137c503e5a97ae1f). Přidala samostatnou vánoční vrstvu pro stromy, stánky a kluziště. Umí podzimní a zimní vzhled, automatické zapnutí v nastaveném období i ruční vypnutí.
+- Přepínání vánočních dlaždic je zapojené do místního řízení ročních období a verzování dlaždic. Komárov zatím nemá zadané polohy výzdoby, proto se přepínač v běžném vydání skryje a zkušební kulisy zůstávají pouze v testovací kopii.
+- Upstream převzal opravu zastavování na semaforech. Zachovali jsme místní opravu z předchozího vydání a ověřili zastavení i rozjezd auta v simulaci.
+- Obě nově sestavené geometrické scény se shodují s předchozím vydáním. Generátor do nich navíc zapisuje tři prázdné seznamy pro výzdobu. U jižního čtverce proběhla kontrola geometrie bez opakovaného sestavení textur kvůli dostupné paměti. Všech 860 vydaných dlaždic, obě podoby Dornychu, data MHD, popisky a místní vrstvy se shodují podle kontrolních součtů.
+- Prošlo 20 testů v Pythonu, dvě sady v JavaScriptu a kontrola Komárova v Chromu na počítači i mobilu. V oddělené kopii jsme vykreslili zkušební výzdobu, porovnali vzorky podkladové kresby a ověřili automatické zapnutí v listopadu a lednu, vypnutí v červenci a ruční přepínání.
+
 ## 14. 11. 2026 – chodci, semafory a hřiště
 
 - Původní izomapa přešla z revize `d37658b` na [a053a43](https://github.com/adamklatovsky/izomapa/commit/a053a434336dbcfbf1b4f9580118b154cff6dfd6).
