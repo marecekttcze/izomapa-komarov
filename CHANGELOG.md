@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 16. 11. 2026 – vánoční trhy na Mariánském náměstí a cyklisté
+
+- Na Mariánském náměstí přibyl vánoční strom a dva dřevěné stánky s občerstvením. Vrstva **Vánoční výzdoba** se v podzimním nebo zimním pohledu automaticky zapíná od 5. do 23. prosince 2026 podle času v Praze. Lze ji zapnout ručně i před začátkem trhů. Přesné rozmístění modelů na náměstí je orientační. Hodinu rozsvícení a datum odstranění stromu zatím zdroj neuvádí. Akce je ve vrstvě **Chystané akce** i v kartě radnice. [Zápis Rady MČ Brno-jih, bod 16](https://jih.brno.cz/documents/9763073/13818785/Zapis-z-jednani-Rady-GDPR-verze-34_2026_11_04.pdf/d807d912-6d40-2797-9869-e49366025169#page=10)
+- Převzata původní izomapa [5ec15a3](https://github.com/adamklatovsky/izomapa/commit/5ec15a36b867bbabaaf5bbac0e00a4b5ffb88138). Chodci už nechodí po vnitřním prstenci kruhových objezdů. Cyklisté přibyli na cyklostezkách a vybraných cestách z dostupných dat Overture. Dodatečné značené trasy se při tomto vydání z Overpassu nepodařilo stáhnout.
+- Upstream přidal volitelné doplňky, nástroje pro přípravu a schvalování 3D modelů památek a nastavení rozlišení. Komárov používá dosavadní rozlišení a vlastní modely. Při sloučení zůstaly ruční výšky, obrysy střech a režim plánované podoby Dornychu.
+- Shoduje se všech 860 původních dlaždic, geometrie obou scén mimo vánoční modely, vyhledávání a data MHD. Přibylo 160 průhledných dlaždic výzdoby. Po paměťovém limitu běžného převodu byly vytvořeny po jednotlivých dlaždicích. Prošlo 26 testů v Pythonu, tři sady v JavaScriptu a kontroly v Chromu včetně obou sezónních variant a přechodu přes datum zahájení v pražském časovém pásmu.
+
 ## 15. 11. 2026 – podpora vánoční výzdoby
 
 - Původní izomapa přešla z revize `a053a43` na [0c0faa9](https://github.com/adamklatovsky/izomapa/commit/0c0faa916b425b3871aa32c4137c503e5a97ae1f). Přidala samostatnou vánoční vrstvu pro stromy, stánky a kluziště. Umí podzimní a zimní vzhled, automatické zapnutí v nastaveném období i ruční vypnutí.

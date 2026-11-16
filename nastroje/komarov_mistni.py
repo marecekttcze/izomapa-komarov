@@ -58,7 +58,7 @@ def event_window(today):
 
 def local_event(event, camera):
     return {
-        'title': event['title'], 'xy': xy(event['at'], camera), 'start': event['date'], 'end': event['date'],
+        'title': event['title'], 'xy': xy(event['at'], camera), 'start': event['date'], 'end': event.get('end', event['date']),
         'time': event.get('time'), 'town': event.get('town'), 'text': event.get('text'),
         'rows': [['Místo', event['address']]],
         'sources': links(('Oznámení městské části Brno-jih', event['url'])),
