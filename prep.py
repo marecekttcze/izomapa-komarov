@@ -352,7 +352,7 @@ for _, r in inf.iterrows():
 for q in UP['paved']: fill(Polygon([to_local(lo, la) for la, lo in q]), C['paved'], block=True)
 if not RENEW.is_empty:
     fill(RENEW, C['paved'], block=True)
-    parkings = [(pid, q) for pid, p in parkings for q in polys(p.difference(RENEW))]
+    parkings = [(pid, q, tags) for pid, p, tags in parkings for q in polys(p.difference(RENEW))]
 
 wat = load('water')
 POTOKY = bool(geo.MESTO.get('potoky'))           # potoky (waterway=stream) jen na přání: v datech často vedou pod zemí (zatrubněné)

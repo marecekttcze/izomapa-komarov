@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 17. 11. 2026 – deštníky a přesnější parkování
+
+- Původní izomapa přešla z revize `5ec15a3` na [b93ca4d](https://github.com/adamklatovsky/izomapa/commit/b93ca4d2ed96ac3020505766aa2ee1e3a4181bad).
+- Při dešti má část chodců barevné deštníky. Jejich kresba se přepíná společně s počasím.
+- Generátor přebírá z podkladů OSM typ a orientaci parkoviště. Podél ulic kreslí podélná, kolmá nebo šikmá stání podle dostupných údajů. U podzemních, střešních a patrových parkovišť vynechává auta na zemi. Počet zaparkovaných aut se v severním čtverci změnil z 3 075 na 2 601, v jižním z 2 426 na 2 416.
+- Přibyly volitelné doplňky **Letiště** a **Najdi to**. Jejich místní zapojení vyžaduje konfiguraci. Styl hangárů v generátoru má jiné hodnoty než vlastní fasády Komárova.
+- Obě zdrojové scény se mimo parkování shodují s předchozím vydáním. Zachovány jsou ruční fasády, budovy, střechy, mosty, popisky a místní vrstvy. Shodují se také data MHD a všech 160 vánočních dlaždic. Porovnání všech 1 020 dlaždic našlo 393 shodných a 627 změněných po překreslení. Sestavení vyžadovalo zpracování textur a zmenšených dlaždic po pruzích kvůli paměti.
+- Prošlo 30 testů v Pythonu a tři sady v JavaScriptu. V Chromu prošla kontrola místních funkcí na počítači i mobilu včetně deště s deštníky, variant Dornychu, vánoční výzdoby a simulace dopravy.
+
 ## 16. 11. 2026 – vánoční trhy na Mariánském náměstí a cyklisté
 
 - Na Mariánském náměstí přibyl vánoční strom a dva dřevěné stánky s občerstvením. Vrstva **Vánoční výzdoba** se v podzimním nebo zimním pohledu automaticky zapíná od 5. do 23. prosince 2026 podle času v Praze. Lze ji zapnout ručně i před začátkem trhů. Přesné rozmístění modelů na náměstí je orientační. Hodinu rozsvícení a datum odstranění stromu zatím zdroj neuvádí. Akce je ve vrstvě **Chystané akce** i v kartě radnice. [Zápis Rady MČ Brno-jih, bod 16](https://jih.brno.cz/documents/9763073/13818785/Zapis-z-jednani-Rady-GDPR-verze-34_2026_11_04.pdf/d807d912-6d40-2797-9869-e49366025169#page=10)
