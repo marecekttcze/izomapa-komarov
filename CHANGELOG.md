@@ -1,5 +1,17 @@
 # Izomapa Komárova – přehled změn
 
+## 18. 11. 2026 – údržba webu
+
+- Převzata revize původní izomapy [16201ae](https://github.com/adamklatovsky/izomapa/commit/16201ae0c3c8a20c11f171d0959eacc7b20f392b). Web se při sestavení skládá z hlavní šablony, pěti souborů CSS a osmnácti souborů JavaScriptu. Výsledná stránka se shoduje s předchozím vydáním Komárova, takže zůstává stejné ovládání i vzhled.
+- Porovnání souborů potvrdilo shodu obou scén, všech 1 020 dlaždic včetně vánoční výzdoby a plánovaného Dornychu, místních podkladů, popisků, vrstev a dat MHD.
+- Prošlo 30 testů v Pythonu, tři sady v JavaScriptu a kontroly v Chromu na počítači i v mobilním zobrazení. Ověřeny byly mimo jiné místní karty, dvorek, počasí, obě podoby Dornychu, vánoční výzdoba, deštníky a chování aut v simulaci.
+
+## 17. 11. 2026 – automatické zveřejňování mapy
+
+- Denní kontrola ve 20:30 může zveřejnit nové vydání na [appflow.art/komarov](https://appflow.art/komarov) po ověření místní mapy a potvrzení zdrojů v soukromém Gitu.
+- Wrangler nahraje sestavení do zkušebního nasazení Cloudflare Pages. Na produkci přejde po kontrole vykreslení, přepínačů vrstev, počasí, stránky Data, zdrojového archivu a rozhraní pro aktuality a letadla.
+- Zkušební nasazení 936 souborů vydání 2026-11-17-fa6c57e prošlo kontrolou. Ověřena byla také stávající produkční mapa a přeskočení již zveřejněné verze. Služba poloh letadel při části kontrol dočasně vrátila prázdný seznam.
+
 ## 17. 11. 2026 – deštníky a přesnější parkování
 
 - Původní izomapa přešla z revize `5ec15a3` na [b93ca4d](https://github.com/adamklatovsky/izomapa/commit/b93ca4d2ed96ac3020505766aa2ee1e3a4181bad).

@@ -1,4 +1,4 @@
-"""Z web/app.html a mesto.json vyrobí site/index.html (texty, meta, sitemap).
+"""Z web/app.html + web/css + web/js (složí web/sestav.py) a mesto.json vyrobí site/index.html (texty, meta, sitemap).
 Pokud existuje složka obce/*.json, vyrobí pro každou obec i site/index_<obec>.html a site/obce/<obec>/og.jpg."""
 import html, json, math, os, re, shutil
 from pathlib import Path
@@ -41,7 +41,10 @@ if not os.path.isdir(vendor):
 os.makedirs('site/vendor', exist_ok=True)
 shutil.copyfile(os.path.join(vendor, 'build/openseadragon/openseadragon.min.js'), 'site/vendor/openseadragon.min.js')
 shutil.copyfile(os.path.join(vendor, 'LICENSE.txt'), 'site/vendor/LICENSE-openseadragon.txt')
-SABLONA = open('web/app.html', encoding='utf-8').read()
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web'))
+import sestav
+SABLONA = sestav.app('web')   # šablona web/app.html s vloženými web/css/*.css a web/js/*.js (ze složky města)
 
 
 def ikony_a_manifest(M):
