@@ -147,6 +147,9 @@
   $('fold').addEventListener('click', () => setFold(!document.body.classList.contains('folded')));
   new ResizeObserver(() => document.documentElement.style.setProperty('--pw', $('panel').offsetWidth + 'px')).observe($('panel'));
   try { if (localStorage.getItem('izo-fold') === '1' && !isMobile()) setFold(true); } catch {}
+  mobileLayout.addEventListener('change', () => {
+    $('panel').inert = !isMobile() && document.body.classList.contains('folded');
+  });
   if (isMobile()) { setMenu(false); $('placesBox').open = false; }
   $('l-labels').addEventListener('change', (e) => $('map').classList.toggle('nolabels', !e.target.checked));
 

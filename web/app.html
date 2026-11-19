@@ -13,7 +13,7 @@
 
 <button class="fold" id="fold" type="button" aria-controls="panel" aria-expanded="true" aria-label="Zasunout panel" title="Zasunout panel">‹</button>
 <div class="izomapa-slot-tabs" id="pluginTabsSlot"></div>
-<aside class="panel" id="panel">
+<aside class="panel closed" id="panel">
   <div class="head">
     <div>
       <h1>{{H1_A}} <span>{{H1_B}}</span></h1>
@@ -21,7 +21,7 @@
     </div>
     <div class="head-btns">
       <button class="px-btn help-btn" id="help" type="button" aria-label="Nápověda a o projektu" title="Nápověda a o projektu">?</button>
-      <button class="px-btn menu-btn" id="menu" type="button" aria-expanded="true">Menu</button>
+      <button class="px-btn menu-btn" id="menu" type="button" aria-controls="panel" aria-expanded="false">Menu</button>
     </div>
   </div>
 
@@ -141,9 +141,9 @@
   <div class="scale" id="scale">1&nbsp;px = 20&nbsp;cm</div>
 </div>
 <div class="controls">
-  <button class="px-btn" id="zin" type="button" title="Přiblížit">+</button>
-  <button class="px-btn" id="zout" type="button" title="Oddálit">−</button>
-  <button class="px-btn" id="home" type="button" title="Celá mapa">⌂</button>
+  <button class="px-btn" id="zin" type="button" title="Přiblížit" aria-label="Přiblížit">+</button>
+  <button class="px-btn" id="zout" type="button" title="Oddálit" aria-label="Oddálit">−</button>
+  <button class="px-btn" id="home" type="button" title="Celá mapa" aria-label="Celá mapa">⌂</button>
   <button class="px-btn" id="share" type="button" title="Sdílet tento pohled" aria-label="Sdílet tento pohled"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/><path d="M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>

@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 19. 11. 2026 – mapa na mobilu
+
+- Ve Frameru používá veřejná stránka na užších displejích pružnou šířku a přizpůsobuje výšku mapy prostoru pod navigací. V emulaci iPhonu se tak zobrazuje v měřítku 1:1 místo zmenšeného rozložení o šířce 1 200 px.
+- Mapa má větší dotykové prvky pro vyhledávání, vrstvy a počasí. Na telefonu lze klepnutím mapu přiblížit i oddálit. Spodní lišta je čitelná i při šířce 320 px a mobilní ovládání funguje na podporovaných telefonech otočených na šířku.
+- Ověřeno v prohlížeči při emulaci iPhonu, Androidu, šířky 320 px a orientace na šířku, také na počítači. Kontrola zahrnula vyhledávání Hrnčku, kartu místa, přepínače, předpověď srážek, obě podoby Dornychu a Jižanský dvorek. Prošlo 30 testů Pythonu a tři sady JavaScriptu.
+- Porovnání potvrdilo shodu obou zdrojových scén, všech 1 020 dlaždic, místních vrstev, popisků a podkladů MHD. Vydání vychází ze stejné revize původní izomapy [16201ae](https://github.com/adamklatovsky/izomapa/commit/16201ae0c3c8a20c11f171d0959eacc7b20f392b).
+
 ## 18. 11. 2026 – údržba webu
 
 - Převzata revize původní izomapy [16201ae](https://github.com/adamklatovsky/izomapa/commit/16201ae0c3c8a20c11f171d0959eacc7b20f392b). Web se při sestavení skládá z hlavní šablony, pěti souborů CSS a osmnácti souborů JavaScriptu. Výsledná stránka se shoduje s předchozím vydáním Komárova, takže zůstává stejné ovládání i vzhled.

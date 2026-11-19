@@ -111,7 +111,8 @@
     });
   const W = OV.w, Hh = OV.h;
   const $ = (id) => document.getElementById(id);
-  const isMobile = () => matchMedia('(max-width: 640px)').matches;
+  const mobileLayout = matchMedia('(max-width: 640px), (max-width: 960px) and (pointer: coarse)');
+  const isMobile = () => mobileLayout.matches;
   let uiDepth = 0, uiPop = false, uiBackAt = 0, uiSelf = 0;
   const state = { season: 'summer', night: 0, weather: 'clear', sel: null, hover: null, wip: false, plan: false };
   const hashTokens = (location.hash || '').slice(1).split('@')[0].split('-');

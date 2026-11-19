@@ -13,7 +13,7 @@
   LAYERS.sort((a, b) => far(b.key) - far(a.key));
   if (!WIP) { $('wipSel').parentElement.hidden = true; state.wip = true; }   // vše hotové: bez přepínače, celá mapa   // bez rozpracovaných čtverců (např. náhled v artefaktu)
   const shown = (k) => state.wip || (LAYERS.find((l) => l.key === k) || {}).status === 'hotovo';
-  const SLOW = matchMedia('(max-width: 640px)').matches || !!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || '')));
+  const SLOW = isMobile() || !!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || '')));
   const viewer = OpenSeadragon({
     element: $('osd'), tileSources: [],
     showNavigationControl: false, imageSmoothingEnabled: false,
