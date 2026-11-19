@@ -1,3 +1,6 @@
+#fullscreen, #fullscreen .fullscreen-exit, #fullscreen[aria-pressed="true"] .fullscreen-enter { display: none; }
+#fullscreen[aria-pressed="true"] .fullscreen-exit { display: block; }
+
 @media (max-height: 500px) {
   .minimap { display: none; }
   .panel { max-height: calc(100% - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
@@ -24,6 +27,7 @@
   .folded .izomapa-slot-tabs { left: auto; }
   .controls { right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(var(--mobile-bar) + 10px); flex-direction: column; gap: 6px; }
   .controls #share { display: none; }
+  .controls #fullscreen { display: inline-grid; place-items: center; }
   .controls .px-btn { width: 44px; height: 44px; opacity: .92; }
   details summary, .realtime, .layers label { min-height: 44px; display: flex; align-items: center; }
   .panel .px-btn, .search input, .results button, .places button,

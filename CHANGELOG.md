@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 19. 11. 2026 – samostatná mapa a celá obrazovka
+
+- Veřejná stránka /komarov ve Frameru používá celý dostupný výřez pro mapu. Hlavička a patička z portfoliové šablony byly odpojeny od této stránky.
+- Tlačítko Celá obrazovka na telefonu přepíná nativní režim v obou směrech. Kde jej prohlížeč neposkytuje, tlačítko otevře návod k přidání mapy na plochu a nabídne samostatný odkaz z vložené stránky.
+- Vlastní favicon, ikony pro plochu a náhled odkazu vycházejí z motivu mapové značky nad řekou a letního výřezu Komárova. Veřejný odkaz má český název Izometrický Komárov a popis místní mapy.
+- Ověřeno v Chromu na počítači a v emulaci telefonu včetně nativního fullscreen režimu, návratu, návodu při nedostupném fullscreen API a dosavadních vrstev a karet. Prošlo 30 testů Pythonu a tři sady JavaScriptu.
+- Porovnání potvrdilo shodu obou zdrojových scén a všech 1 020 dlaždic i dat MHD a místních popisků a vrstev. Vydání vychází z původní izomapy [16201ae](https://github.com/adamklatovsky/izomapa/commit/16201ae0c3c8a20c11f171d0959eacc7b20f392b).
+
 ## 19. 11. 2026 – mapa na mobilu
 
 - Ve Frameru používá veřejná stránka na užších displejích pružnou šířku a přizpůsobuje výšku mapy prostoru pod navigací. V emulaci iPhonu se tak zobrazuje v měřítku 1:1 místo zmenšeného rozložení o šířce 1 200 px.

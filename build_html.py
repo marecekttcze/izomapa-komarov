@@ -53,18 +53,23 @@ def ikony_a_manifest(M):
     os.makedirs('site', exist_ok=True)
     tvar = [('#6fa84a', [(36, 15), (61, 27.5), (36, 40), (11, 27.5)]), ('#8a6242', [(11, 27.5), (36, 40), (36, 63), (11, 50.5)]),
             ('#684832', [(36, 40), (61, 27.5), (61, 50.5), (36, 63)])]
+    vlastni = M.get('ikona')
+    if vlastni:
+        tvar = json.loads(Path(vlastni).read_text(encoding='utf-8'))
     def ikona(size, maskable, out):
         S = size * 4; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         if maskable: d.rectangle([0, 0, S, S], fill='#1b2333'); k = S / 72 * 0.72; o = S * 0.14   # maskable: obsah v bezpečné zóně
         else: d.rounded_rectangle([0, 0, S - 1, S - 1], radius=S * 10 / 72, fill='#1b2333'); k = S / 72; o = 0
         for barva, body in tvar: d.polygon([(o + x * k, o + y * k) for x, y in body], fill=barva)
         im.resize((size, size), Image.LANCZOS).save(out, optimize=True)
-    if not os.path.exists('site/favicon.svg'):            # vlastní ikony města se nepřepisují
+    if vlastni or not os.path.exists('site/favicon.svg'):
         open('site/favicon.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" rx="10" fill="#1b2333"/>'
                                             + ''.join(f'<path d="M{"L".join(f"{x} {y}" for x, y in b)}z" fill="{c}"/>' for c, b in tvar) + '</svg>')
     for size, maskable, out in [(180, False, 'apple-touch-icon.png'), (192, False, 'icon-192.png'), (512, False, 'icon-512.png'),
                                 (192, True, 'icon-maskable-192.png'), (512, True, 'icon-maskable-512.png')]:
-        if not os.path.exists(f'site/{out}'): ikona(size, maskable, f'site/{out}')
+        if vlastni or not os.path.exists(f'site/{out}'): ikona(size, maskable, f'site/{out}')
+    if vlastni:
+        ikona(64, False, 'site/favicon-64.png')
     json.dump({'name': M['titulek'], 'short_name': M['nazev'], 'description': M['popis'], 'lang': 'cs', 'start_url': './', 'scope': './',
                'display': 'standalone', 'orientation': 'any', 'background_color': '#1b2333', 'theme_color': '#1b2333',
                'icons': [{'src': f'icon-{s}.png', 'sizes': f'{s}x{s}', 'type': 'image/png'} for s in (192, 512)]
@@ -216,7 +221,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
     print(html_out, len(page))
     # og:image: vyrobí se jednou ze středu města/obce; vlastní soubor (1200×630) se nepřepisuje
     og_out = f'site/{og_cesta}'
-    latlon = (pohled[:2] if isinstance(pohled, list) and len(pohled) >= 2 else strom if isinstance(strom, list) and len(strom) == 2 else None)
+    latlon = M.get('nahled_stred') or (pohled[:2] if isinstance(pohled, list) and len(pohled) >= 2 else strom if isinstance(strom, list) and len(strom) == 2 else None)
     if (site_url or je_obec) and not os.path.exists(og_out) and os.path.exists('site/tiles.json'):
         og_obrazek(og_out, latlon=latlon); print(og_out)
 

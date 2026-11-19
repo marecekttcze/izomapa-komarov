@@ -103,13 +103,35 @@
   {
     const ua = navigator.userAgent, os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
     let prompt = null;
-    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('plochaBtn').hidden = true;   // už běží jako aplikace
+    const fullscreen = $('fullscreen');
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+      $('plochaBtn').hidden = true;
+      fullscreen.hidden = true;
+    }
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; });
     addEventListener('appinstalled', () => { prompt = null; $('plochaBtn').hidden = true; $('plochaDlg').close(); });
-    $('plochaBtn').addEventListener('click', () => {
+    function openInstallHelp() {
+      $('plochaDirect').hidden = self === top;
+      $('plochaDirectLink').href = location.href;
       $('plInstall').hidden = !prompt;
       document.querySelectorAll('#plochaDlg [data-os]').forEach((el) => { el.hidden = el.dataset.os !== os; });
-      $('plochaDlg').showModal();                       // nad nápovědou; po zavření se vrátí do ní
+      $('plochaDlg').showModal();
+    }
+    $('plochaBtn').addEventListener('click', openInstallHelp);
+    document.addEventListener('fullscreenchange', () => {
+      const active = document.fullscreenElement === document.documentElement;
+      fullscreen.setAttribute('aria-pressed', String(active));
+      fullscreen.title = active ? 'Ukončit celou obrazovku' : 'Celá obrazovka';
+    });
+    fullscreen.addEventListener('click', async () => {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); }
+        catch { openInstallHelp(); }
+      } else {
+        openInstallHelp();
+      }
     });
     $('plochaGo').addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice.catch(() => {}); prompt = null; $('plInstall').hidden = true; });
     $('plochaClose').addEventListener('click', () => $('plochaDlg').close());
