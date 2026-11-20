@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 20. 11. 2026 – sdílení vybraného výřezu
+
+- Tlačítko Sdílet na telefonu i počítači vytvoří odkaz na appflow.art/komarov se středem výřezu, přiblížením, ročním obdobím a denní dobou. Pokud je otevřená karta místa, odkaz ji po otevření obnoví. U aktivního plánovaného Dornychu zachová také jeho podobu.
+- Veřejná stránka předá údaje odkazu do vložené mapy i po změně fragmentu v otevřené kartě prohlížeče. Zápis nastavení Frameru je v souboru web/framer-sdileni.js. Starší souřadnicové odkazy zůstávají funkční.
+- V čistých oknech Chromu ověřeny karty Hrnčku, plánovaného Dornychu a budovy na Hněvkovského 587 se shodnou polohou a přiblížením. Ověřeny mobilní nabídka sdílení, kopírování při její nedostupnosti a sdílení bez otevřené karty. Prošlo 30 testů Pythonu a tři sady JavaScriptu.
+- Porovnání potvrdilo shodu obou zdrojových scén, všech 1 020 dlaždic, místních popisků, vrstev a MHD. Vydání vychází z původní izomapy [16201ae](https://github.com/adamklatovsky/izomapa/commit/16201ae0c3c8a20c11f171d0959eacc7b20f392b).
+
 ## 19. 11. 2026 – samostatná mapa a celá obrazovka
 
 - Veřejná stránka /komarov ve Frameru používá celý dostupný výřez pro mapu. Hlavička a patička z portfoliové šablony byly odpojeny od této stránky.

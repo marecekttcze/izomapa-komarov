@@ -8,6 +8,7 @@
   "podtitul": "Brněnský Komárov a blízké okolí ve stylu SimCity 2000.",
   "popis": "Živá pixelová mapa brněnského Komárova. Prozkoumejte místní příběhy, chystané akce a datové vrstvy, sledujte MHD a aktuální počasí.",
   "url": "https://izomapa-komarov.pages.dev",
+  "sdileni_url": "https://appflow.art/komarov",
   "ikona": "assets/komarov-ikona.json",
   "nahled_stred": [49.17462, 16.62212],
   "pocasi": true,

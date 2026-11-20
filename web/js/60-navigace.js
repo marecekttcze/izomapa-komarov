@@ -141,13 +141,20 @@
   async function share() {
     const tok = [{ spring: 'jaro', summer: 'leto', autumn: 'podzim', winter: 'zima' }[state.season]];
     if (state.night > 0.7) tok.push('noc'); else if (state.night > 0.25) tok.push('soumrak');
-    const url = `${location.origin}${location.pathname}#${tok.join('-')}@${(location.hash.split('@')[1] || '')}`;
+    if (state.plan) tok.push('plan');
+    if (WIP && state.wip) tok.push('vse');
+    const publicUrl = {{SDILENI_URL}} || location.origin + location.pathname;
+    const selection = !$('card').hidden && shareSelection;
+    const details = selection ? '?' + new URLSearchParams({ misto: JSON.stringify(selection) }) : '';
+    const url = `${publicUrl}#${tok.join('-')}@${viewCoordinates()}${details}`;
     const toast = (t) => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(share.t); share.t = setTimeout(() => { $('toast').hidden = true; }, 2200); };
+    if (navigator.share && isMobile()) {
+      try { await navigator.share({ title: document.title, url }); return; }
+      catch (e) { if (e?.name === 'AbortError') return; }
+    }
     try {
-      if (navigator.share && isMobile()) { await navigator.share({ title: document.title, url }); return; }
       await navigator.clipboard.writeText(url); toast('Odkaz na tento pohled je zkopírovaný');
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;                  // člověk sdílení zavřel: nic nehlásit
+    } catch {
       try {                                                      // vestavěné prohlížeče bez schránky: starý způsob kopírování
         const ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
         const ok = document.execCommand('copy'); ta.remove();

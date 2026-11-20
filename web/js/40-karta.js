@@ -1,6 +1,9 @@
   // ---------- karta ----------
   const ROOF = { flat: 'plochá', gabled: 'sedlová', hipped: 'valbová', pyramidal: 'stanová' };
-  function showCard({ title, text, rows, lon, lat, k, sources = [], link, linkText, target }) {
+  let shareSelection = null, selectionRevision = 0;
+  function showCard({ title, text, rows, lon, lat, k, sources = [], link, linkText, target, shareKind = 'misto', shareId }) {
+    selectionRevision++;
+    shareSelection = [shareKind, title, Number(lat.toFixed(6)), Number(lon.toFixed(6)), k, shareId];
     $('cardTitle').textContent = title;
     if (k && !(LAYERS.find((l) => l.key === k) || {}).status?.startsWith('hotovo')) { const t = document.createElement('span'); t.className = 'wip-tag'; t.textContent = 'Rozpracováno'; $('cardTitle').append(' ', t); }
     $('cardText').hidden = !text; $('cardText').textContent = text || '';
@@ -39,7 +42,7 @@
     const links = new Map([...point.sources, ...(story?.sources || [])].map(link => [link.url, link]));
     const rows = point.start ? [['Termín', thematic.when(point)], ...point.rows] : point.rows;
     showCard({ title: point.title, text: point.text || story?.text, rows,
-      lon: story?.lon ?? lon, lat: story?.lat ?? lat, sources: [...links.values()] });
+      lon: story?.lon ?? lon, lat: story?.lat ?? lat, sources: [...links.values()], shareKind: 'vrstva' });
   }
 
   function focusThematicPoint(point) {
@@ -151,7 +154,7 @@
     const nm = pl ? pl.name : b.name;
     const story = (pl && pl.text) || b.text || (nm && placeByName[nm] ? placeByName[nm].text : null);
     const title = nm || b.cls[0].toUpperCase() + b.cls.slice(1);
-    showCard({ title, text: story, sources: (pl || placeByName[nm])?.sources || [], lon: b.lon, lat: b.lat, k: b.k, rows: [
+    showCard({ title, text: story, shareKind: 'budova', shareId: b.oid || b.id, sources: (pl || placeByName[nm])?.sources || [], lon: b.lon, lat: b.lat, k: b.k, rows: [
       ['Adresa', (b.addr || []).join(', ')], ['Typ', nm ? b.cls : null],
     ] });
     setReport(b.oid ? 'b:' + b.oid : b.id, [title, (b.addr || [])[0]].filter(Boolean).join(', '), b.lon, b.lat);
@@ -176,7 +179,42 @@
     if (pl) { showCard({ title: pl.name, text: pl.text, sources: pl.sources, lon: pl.lon, lat: pl.lat, k: pl.k, rows: [] }); return; }
     showCard({ title: 'Vybrané místo', rows: [], lon, lat });
   }
-  const closeCard = () => { $('card').hidden = true; state.sel = null; };
+  async function restoreSharedCard(value) {
+    if (!value || value.length > 500) return;
+    let ref;
+    try { ref = JSON.parse(value); } catch { return; }
+    if (!Array.isArray(ref)) return;
+    const [kind, title, lat, lon, chunk, id] = ref;
+    if (!['misto', 'budova', 'vrstva', 'zastavka'].includes(kind) || typeof title !== 'string' ||
+        !title || title.length > 180 || !Number.isFinite(lat) || !Number.isFinite(lon) ||
+        Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+    const revision = ++selectionRevision;
+    let open = () => showCard({ title, lat, lon, rows: [], shareKind: kind, k: chunk, shareId: id });
+    if (kind === 'budova' && typeof id === 'string' && LAYERS.some(l => l.key === chunk)) {
+      const data = await loadChunk(chunk);
+      const building = data?.buildings?.find(b => (b.oid || b.id) === id);
+      if (building) open = () => showBuilding(building);
+    } else if (kind === 'vrstva') {
+      const point = await sharedThematicPoint(title, lat, lon);
+      if (point) open = () => showThematicPoint(point);
+    } else if (kind === 'zastavka') {
+      await mhdReady;
+      const x = (lon - cam.lon0) * cam.kx, y = (lat - cam.lat0) * cam.ky;
+      const stop = MHD.stopPts?.find(s => `Zastávka ${MHD.names[s.n]}` === title && Math.hypot(s.x - x, s.y - y) < 2);
+      if (stop) open = () => showStop(stop);
+    } else if (kind === 'misto') {
+      const p = OV.places.find(p => p.name === title && geoM(lat, lon, p) < 10);
+      if (p) open = () => showCard({ title: p.name, text: p.text, sources: p.sources, lon: p.lon, lat: p.lat, k: p.k, rows: [] });
+      const n = OV.neighbors?.find(n => n.name === title && geoM(lat, lon, n) < 10);
+      if (n) open = () => showCard({ title: n.name, text: n.text || 'Sousední izometrická mapa.', lon: n.lon, lat: n.lat, k: n.k,
+        link: neighborHref(n), linkText: `Přejít na mapu ${n.name} ↗`, target: n.target, rows: [['Sousední mapa', n.name]] });
+    }
+    if (revision !== selectionRevision) return;
+    state.sel = state.hover = null;
+    open();
+  }
+
+  const closeCard = () => { $('card').hidden = true; state.sel = null; selectionRevision++; };
   $('cardClose').addEventListener('click', closeCard);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('card').hidden && !document.querySelector('dialog[open]') && !e.target.matches('input, textarea')) closeCard(); });
   // mobil: kartu jde stáhnout prstem dolů

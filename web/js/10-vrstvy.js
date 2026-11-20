@@ -186,7 +186,10 @@
       viewer.addOverlay({ element: el, location: new OpenSeadragon.Point(n.xy[0] / W, n.xy[1] / W), placement: OpenSeadragon.Placement.CENTER, checkResize: false });
     }
     ready = true;
-    if (planControl?.checked) setPlan(true);
+    if (planControl && TILES.plan && hashTokens.includes('plan')) {
+      planControl.checked = true;
+      planControl.dispatchEvent(new Event('change'));
+    } else if (planControl?.checked) setPlan(true);
     applyVisibility(); applyTime(); loadMini(); tickReal();
     viewer.viewport.fitBounds(homeBounds(), true);
     { const b = homeBounds(), side = Math.max(b.width, b.height) * 1.04, tx = b.x - (side - b.width) / 2, ty = b.y - (side - b.height) / 2;   // čtverec kolem mapy místo 200 × 200: omezení oddálení a posunu platí k mapě
@@ -196,9 +199,12 @@
     let herePin = null, hereAt = null;
     onChunk.push(() => { if (!hereAt) return; const bb = hit(...hereAt); if (bb) { state.sel = bb; hereAt = null; } });   // budovu zvýraznit, jakmile se načtou data
     const goToLink = (imm, home) => {
-      const at = (location.hash.split('@')[1] || '').split(',').map(Number);
+      const [view, query] = location.hash.split('?', 2);
+      const at = (view.split('@')[1] || '').split(',').map(Number);
       const hasAt = at.length >= 2 && at.every(Number.isFinite);
       if (!hasAt && !home) return;
+      const selection = query && new URLSearchParams(query).get('misto');
+      if (hasAt) closeCard();
       if (herePin) { viewer.removeOverlay(herePin); herePin = null; }
       hereAt = null;
       const pos = goView(hasAt ? at : HOME_VIEW, imm);
@@ -208,6 +214,7 @@
         const bb = hit(...pos);
         if (bb) state.sel = bb; else hereAt = pos;
       }
+      if (pos && selection) restoreSharedCard(selection);
     };
     goToLink(true, true);
     // odkaz vložený do už otevřené mapy: stránka se nenačte znovu, takže je potřeba přejít sem (replaceState níže tuto událost nespouští)
@@ -215,6 +222,11 @@
       if (Date.now() - uiBackAt < 1500) return;                  // návrat po zavření okna (Zpět) mapu nepřesouvá
       const tok = location.hash.slice(1).split('@')[0].split('-');
       for (const q of tok) if (SEASON_TOKEN[q]) setSeason(SEASON_TOKEN[q]);
+      if (planControl && TILES.plan && planControl.checked !== tok.includes('plan')) {
+        planControl.checked = tok.includes('plan');
+        planControl.dispatchEvent(new Event('change'));
+      }
+      if (WIP) { state.wip = tok.includes('vse'); applyVisibility(); }
       // sdílený odkaz má vždy roční období, noc nebo soumrak jen když platí; odkaz jen s polohou denní dobu nemění
       const denni = tok.includes('noc') ? 1 : tok.includes('soumrak') ? 0.42 : tok.some((q) => SEASON_TOKEN[q]) ? 0 : null;
       if (denni !== null) { $('realTime').checked = false; state.night = denni; $('night').value = Math.round(denni * 100); applyTime(); }
@@ -222,10 +234,9 @@
     });
     let hashT = null;
     viewer.addHandler('animation-finish', () => { clearTimeout(hashT); hashT = setTimeout(() => {
-      const c = viewer.viewport.getCenter(true), [x, y] = imgToWorld(c.x * W, c.y * W), [lon, lat] = lonlat(x, y);
-      const km = viewer.viewport.getBounds(true).width * W * cam.mpp / 1000;
-      const base = location.hash.slice(1).split('@')[0];
-      history.replaceState(null, '', `#${base}@${lat.toFixed(5)},${lon.toFixed(5)},${km.toFixed(2)}`);
+      const [view, query] = location.hash.slice(1).split('?', 2);
+      const base = view.split('@')[0];
+      history.replaceState(null, '', `#${base}@${viewCoordinates(true)}${query ? '?' + query : ''}`);
     }, 400); });
     loadVisible();
   }
@@ -236,6 +247,12 @@
     const x1 = Math.max(...vis.map((l) => l.x + l.w)), y1 = Math.max(...vis.map((l) => l.y + (l.day ? l.day.getBounds().height : 0.56)));
     return new OpenSeadragon.Rect(x0, y0, x1 - x0, y1 - y0);
   }
+  function viewCoordinates(current = false) {
+    const center = viewer.viewport.getCenter(current);
+    const [lon, lat] = lonlat(...imgToWorld(center.x * W, center.y * W));
+    const km = viewer.viewport.getBounds(current).width * W * cam.mpp / 1000;
+    return `${lat.toFixed(6)},${lon.toFixed(6)},${km.toFixed(4)}`;
+  }
   function goView(v, imm = false) {
     const b = homeBounds();
     if (!v || v.length < 2 || !v.every(Number.isFinite)) { viewer.viewport.fitBounds(b, imm); return null; }
@@ -243,7 +260,8 @@
     const [ix, iy] = toImg(x, y, gz(x, y));
     if (ix / W < b.x || ix / W > b.x + b.width || iy / W < b.y || iy / W > b.y + b.height) { viewer.viewport.fitBounds(b, imm); return null; }
     viewer.viewport.panTo(new OpenSeadragon.Point(ix / W, iy / W), imm);
-    viewer.viewport.zoomTo(W * cam.mpp / (Math.min(Math.max(km > 0 ? km : 1, 0.05), W * cam.mpp / 1000) * 1000), null, imm);
+    const zoom = W * cam.mpp / ((km > 0 ? km : 1) * 1000);
+    viewer.viewport.zoomTo(Math.min(viewer.viewport.getMaxZoom(), Math.max(viewer.viewport.getMinZoom(), zoom)), null, imm);
     return [ix, iy];
   }
   const goHome = (imm = false) => goView(HOME_VIEW && !HOME_ALL ? HOME_VIEW : null, imm);

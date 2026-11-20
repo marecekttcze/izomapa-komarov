@@ -13,6 +13,28 @@
   const thematic = typeof initThematicLayers === 'function'
     ? initThematicLayers((x, y, z) => toImg(x, y, z ?? gz(x, y)), VER, showThematicPoint, focusThematicPoint)
     : null;
+  async function sharedThematicPoint(title, lat, lon) {
+    if (!thematic) return null;
+    const matches = point => point?.title === title && geoM(lat, lon, point.story && placeByName[point.story] ||
+      { lat: point.xy[1] / cam.ky + cam.lat0, lon: point.xy[0] / cam.kx + cam.lon0 }) < 10;
+    try {
+      const {groups, town, farm, featured} = await thematic.data();
+      const marker = [farm, ...(featured?.markers || []), ...groups.flatMap(group => group.markers || [])].find(matches);
+      if (marker) return marker;
+      if (town?.title === title) {
+        const [y, x] = town.at;
+        const point = {title, xy: [(x - cam.lon0) * cam.kx, (y - cam.lat0) * cam.ky],
+          rows: [['Adresa', town.address]], sources: []};
+        if (matches(point)) return point;
+      }
+      const animalUrl = 'zvirata-dvorek.json' + VER;
+      const animals = farm ? await fetch(animalUrl).then(r => r.ok ? r.json() : []) : [];
+      const animal = animals.find(matches);
+      if (animal) return animal;
+      const {events} = await thematic.getUpdates();
+      return events?.find(matches);
+    } catch { return null; }
+  }
   const farm = typeof initFarmAnimals === 'function'
     ? initFarmAnimals((x, y) => toImg(x, y, gz(x, y)), VER, showThematicPoint)
     : null;
