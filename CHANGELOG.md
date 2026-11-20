@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 20. 11. 2026 – cestující na nástupištích, kolony a zimní údržba
+
+- Původní izomapa [01ddc30](https://github.com/adamklatovsky/izomapa/commit/01ddc303b4603ca5008cf1ea92f695b3c3d266d8) přidává cestující u vlaků, plynulejší kolony před semafory a přejezdy a živé sypače ŘSD.
+- Cestující jsou součástí vrstvy **Lidé** a při přiblížení se objevují v čase zastavení vlaku podle jízdního řádu. V Komárově používají potvrzené zastávky z místních dat CIS JŘ. Při průjezdu nebo na oříznutém konci trasy se cestující nevykreslí.
+- Přepínač **Sypače ŘSD (živě)** kreslí dostupná vozidla a trasy zimní údržby za posledních 12 hodin uvnitř území mapy. Oranžová je zásah a šedá pojezd. Vrstva vychází z [mapy ŘSD](https://udrzba.rsd.cz/) pro dálnice a silnice I. třídy. Může být prázdná, pokud zdroj v oblasti nehlásí vozidla nebo trasy. Zdroj a legenda jsou také na stránce Data.
+- Obě scény, všech 1 020 dlaždic, ruční modely, mosty, místní popisky, vrstvy a jízdní řády MHD i vlaků byly porovnány s předchozím vydáním. Beze změny zůstala i data pro sdílení vybraného místa.
+- Prošlo 30 testů Pythonu a čtyři sady JavaScriptu. V Chromu ověřeny skutečné zastávky v jízdním řádu, chování kolony na hranici úseků, přepínač sypačů s testovacími daty a dosavadní vrstvy, počasí, mobilní ovládání a sdílení. Postup zveřejnění kontroluje i odpověď živého zdroje ŘSD.
+
 ## 20. 11. 2026 – sdílení vybraného výřezu
 
 - Tlačítko Sdílet na telefonu i počítači vytvoří odkaz na appflow.art/komarov se středem výřezu, přiblížením, ročním obdobím a denní dobou. Pokud je otevřená karta místa, odkaz ji po otevření obnoví. U aktivního plánovaného Dornychu zachová také jeho podobu.

@@ -133,7 +133,7 @@
       for (const [o, z, sg] of xFront) if (sg) drawSigPost(o, z, sx, ox, oy, night); else drawXPost(o, z, sx, ox, oy, now, night);   // až po světlech aut, ať je kužel nepřekryje
     }
     // chodci (jen zblízka, krok a pohyb jen u těch na obrazovce)
-    if ($('l-people').checked && PEOPLE.length) {
+    if ($('l-people').checked && (PEOPLE.length || PLAT.on)) {
       const hpx = Math.abs(toImg(0, 0, 1)[1] - toImg(0, 0, 0)[1]), u = hpx * 0.1 * sx;   // velikost bodu postavy na obrazovce
       if (u >= 0.3) {
         if (now - (window.__pHT || 0) > 30000) { window.__pHT = now; window.__pH = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', hour: 'numeric', hourCycle: 'h23' }).format(new Date()); }
@@ -148,6 +148,7 @@
           if (!vis(ip[0], ip[1], 30)) continue;
           stepPerson(p, dt); list.push([p, P, ip]);
         }
+        if (PLAT.on) for (const q of platformPeople(share, now / 1000 - MHD.t)) if (vis(q[2][0], q[2][1], 30)) list.push(q);
         list.sort((a, b) => a[2][1] - b[2][1]);
         const hidden = (x, y, h, ip) => {
           const dp = depth(x, y, h);
@@ -244,6 +245,8 @@
         ctx.globalAlpha = on; ctx.fillRect(X0 + Math.round(lx * k), Y0 + Math.round(ly * k), k, k); ctx.globalAlpha = 1;
       });
     }
+    // sypače a pluhy ŘSD (živě, jen s "pluhy": true v mesto.json)
+    if (PLOW.on && $('l-pluhy').checked) stepDrawPlows(dt, sx, ox, oy, vis, t, now);
     runFrameLayer('world', frameView, t);
     // svíčky na hřbitovech: večer; kolem Dušiček (30. 10.–10. 11.) skoro na každém hrobě, na Štědrý den na většině, jinak jen tu a tam.
     // Hřbitovní lampy jsou červené, žluté a bílé; plamen se mihotá, při přiblížení kolem něj malá záře

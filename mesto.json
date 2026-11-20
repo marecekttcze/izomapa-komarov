@@ -93,5 +93,8 @@
     "kraj": "Jihomoravský"
   },
   "letadla": true,
+  "nastupiste": true,
+  "pluhy": true,
+  "pluhy_url": "https://izomapa-komarov.pages.dev/api/pluhy",
   "tematicke_vrstvy": true
 }

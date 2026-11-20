@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // celá stránka jako web/sestav.py: šablona web/app.html, za <!-- @css --> a <!-- @js --> soubory z web/css a web/js podle abecedy
 function appCela() {
-  let t = fs.readFileSync(path.join(ROOT, 'web/app.html'), 'utf8');
+  let t = fs.readFileSync(path.join(ROOT, 'web/app.html'), 'utf8').replace(/\r\n/g, '\n');
   for (const [z, d, p] of [['<!-- @css -->\n', 'css', '.css'], ['<!-- @js -->\n', 'js', '.js']]) {
     const f = fs.readdirSync(path.join(ROOT, 'web', d)).filter((x) => x.endsWith(p)).sort();
     t = t.replace(z, () => f.map((x) => fs.readFileSync(path.join(ROOT, 'web', d, x), 'utf8')).join(''));
@@ -65,7 +65,7 @@ function makeMockElement(tag) {
   assert.ok(scriptMatch, 'web/app.html musí obsahovat hlavní <script>');
   const filled = scriptMatch[1].replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (key === 'VLAK') return JSON.stringify({ vychozi: 'regionova', linky: {} });
-    if (['HLASENI', 'VITR', 'POCASI', 'LETADLA', 'DOMU_CELEK', 'MHD', 'VANOCE'].includes(key)) return 'false';
+    if (['HLASENI', 'VITR', 'POCASI', 'LETADLA', 'PLUHY', 'NASTUPISTE', 'DOMU_CELEK', 'MHD', 'VANOCE'].includes(key)) return 'false';
     return 'null';
   });
   new vm.Script(filled, { filename: 'web/app.html' });
