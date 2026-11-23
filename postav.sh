@@ -17,7 +17,7 @@ if [ "$1" != render ]; then
     python dmp_vysky.py
   fi                                                        # výšky budov z laseru ČÚZK
   [ -f build/les_maska.png ] || python nastroje/les.py                                     # les podle ortofota
-  [ -f assets/zabaged.json ] || { python nastroje/zabaged.py && python nastroje/pole.py; } # pole a louky
+  [ -f assets/zabaged.json ] || { python nastroje/zabaged.py && python nastroje/pole.py && python nastroje/pole_cesty.py; } # pole a louky, pole podle cest a ortofota
   [ -f assets/hriste.json ] || python nastroje/hriste.py || true                          # dětská a workoutová hřiště z OSM
 fi
 [ -f assets/semafory.json ] || python nastroje/semafory.py       # polohy semaforů pro simulaci

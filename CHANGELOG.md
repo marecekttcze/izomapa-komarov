@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 23. 11. 2026 – pole, potoky a kruhové objezdy
+
+- Převzata původní izomapa [66a51d6](https://github.com/adamklatovsky/izomapa/commit/66a51d60fd93f0042e290de691b5964ed6f44f55). Při výjezdu z kruhového objezdu už auta nečekají na přednost určenou pro vjezd.
+- Podle cest a ortofota ČÚZK se původních 40 bloků orné půdy rozdělilo na 64 polí. U 37 polí pomáhá snímek odhadnout barvu porostu. Stejná barva i směr řádků teď pokračují přes šev mapových čtverců.
+- Čtyři úseky podzemních toků se kreslí přerušovaně a nezobrazují animovanou vodu. Oprava souřadnic popisků je součástí sestavování. Popisky v Komárově už byly ve správné poloze.
+- Při další přípravě lze vyřadit duplicitní budovy, přičemž zůstávají v platnosti seznam i ruční půdorysy Komárova. Mezipaměť ortofota rozlišuje snímky podle polohy a rozměrů.
+- Porovnáno všech 1 020 dlaždic. Aktualizováno 324 dlaždic terénu a náhledy pro všechna roční období. Obě zdrojové scény, ruční budovy a střechy, mosty, vánoční dlaždice, popisky, místní vrstvy a vstupy MHD i vlaků byly ověřeny proti předchozímu vydání.
+- Prošlo 30 testů Pythonu a čtyři sady JavaScriptu. V prohlížeči ověřeny přednost na kruhovém objezdu, sdílení míst, mobilní ovládání, počasí, plánovaný Dornych, cestující na nástupištích, dvorek a sypače.
+
 ## 20. 11. 2026 – cestující na nástupištích, kolony a zimní údržba
 
 - Původní izomapa [01ddc30](https://github.com/adamklatovsky/izomapa/commit/01ddc303b4603ca5008cf1ea92f695b3c3d266d8) přidává cestující u vlaků, plynulejší kolony před semafory a přejezdy a živé sypače ŘSD.
