@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 24. 11. 2026 – názvy ulic a úpravy MHD
+
+- Převzata původní izomapa [508b2a9](https://github.com/adamklatovsky/izomapa/commit/508b2a90b280741e91b9c79e5ae47b7b5dad09ca). Po přiblížení se názvy vykreslují podél ulic. Při výběru místa pro text mají přednost hlavní ulice a popisky se vyhýbají ovládání i značkám místních vrstev. Zapíná je stávající volba **Popisky**. Podklady doplněny pro 162 úseků v severním a 51 úseků v jižním čtverci.
+- Vyhledávací pole má tlačítko pro vymazání dotazu a výsledků. Funguje klávesnicí i dotykem a po vymazání vrátí kurzor do pole.
+- Autobus na konečné čeká v mapě poslední tři minuty před odjezdem a na stanovišti se před odjezdem ukáže nejvýš jeden autobus. Směr vozidla lépe odpovídá vozovce u krátkých odbočení k zastávkám. Chodci a světla vozidel se ořezávají podle siluety stromů.
+- Dlaždice mají vlastní verzi podle čtverce a ročního období. Po dílčím překreslení lze dál využít mezipaměť ostatních čtverců. Při přepnutí plánovaného Dornychu se správně kombinují základní a plánované dlaždice. Podpora cedulí směrem k sousedním mapám je součástí upstreamu. V Komárově je zatím bez nakonfigurovaných sousedů.
+- Obě zdrojové scény, všech 1 020 dlaždic, ruční úpravy, tematické vrstvy a vstupy MHD jsou shodné. Prošlo 30 testů Pythonu a čtyři sady JavaScriptu. V prohlížeči ověřeny názvy ulic, hledání, chování MHD, použití správných verzí dlaždic, sdílení míst a stávající mobilní ovládání, počasí a vrstvy.
+
 ## 23. 11. 2026 – pole, potoky a kruhové objezdy
 
 - Převzata původní izomapa [66a51d6](https://github.com/adamklatovsky/izomapa/commit/66a51d60fd93f0042e290de691b5964ed6f44f55). Při výjezdu z kruhového objezdu už auta nečekají na přednost určenou pro vjezd.

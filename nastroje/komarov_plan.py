@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import shutil
 import subprocess
+from datetime import datetime
 
 import numpy as np
 from PIL import Image
@@ -180,6 +181,7 @@ def restore_planned_tiles(path, manifest):
             shutil.copyfile(original, SITE / descriptor['Url'] / name)
     if 'plan' in manifest:
         del manifest['plan']
+        manifest.pop('planVer', None)
         temporary = path.with_suffix('.tmp')
         temporary.write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         temporary.replace(path)
@@ -207,6 +209,13 @@ def main():
                 render(directory, variant, names, info)
     manifest['plan'] = {variant: patch_pyramid(args.source, variant, names, manifest[variant]['Image'])
                         for variant in VARIANTS}
+    version = datetime.now().strftime('%Y%m%d%H%M%S')
+    manifest['planVer'] = version
+    # Podklady před přepínačem plánované podoby obsahují Dornych přímo. Po nahrazení
+    # části dlaždic musí mít tato varianta i mapové náhledy novou verzi v mezipaměti.
+    for variant in VARIANTS:
+        manifest[variant]['ver'] = version
+    manifest['ver'] = version
     rebuild_previews(manifest)
     path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
