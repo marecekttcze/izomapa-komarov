@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 26. 11. 2026 – živá letadla a vykreslování dopravy
+
+- Převzata původní izomapa [4399075](https://github.com/adamklatovsky/izomapa/commit/439907531596e76f8530c050b597103f88b07c59). Po výběru letu se zobrazuje název typu podle [ICAO Doc 8643](https://www.icao.int/operational-safety/doc-8643-aircraft-type-designators/search), pokud zdroj dodá odpovídající kód. Typ se doplní i v okamžiku, kdy přijde v dalším hlášení.
+- Svislá linka a kroužek na terénu ukazují, nad kterým místem letadlo právě je. Poziční světla reagují na směr letu a výstražný maják a strobo blikají i ve dne.
+- Čísla linek a názvy čtvrtí se při animaci používají z mezipaměti. Chodce může při vykreslování skrýt i velké vozidlo. Převzaté přichycení autobusů k silnici slouží jízdním řádům s vlastními tvary tras. Komárov používá ověřené místní trasy IDS JMK z OSM.
+- Porovnány obě zdrojové scény, všech 1 020 dlaždic, ruční úpravy, tematické vrstvy a vstupy MHD. Na stránce Data přibyl odkaz na zdroj ICAO.
+- Prošlo 34 testů Pythonu a čtyři sady JavaScriptu. V prohlížeči ověřeny typ z pozdějšího hlášení, značka na terénu, denní i noční světla a výběr letadla kliknutím i dotykem. Prošly také názvy ulic, sdílení míst, mobilní ovládání, doprava a místní vrstvy.
+
 ## 24. 11. 2026 – názvy ulic a úpravy MHD
 
 - Převzata původní izomapa [508b2a9](https://github.com/adamklatovsky/izomapa/commit/508b2a90b280741e91b9c79e5ae47b7b5dad09ca). Po přiblížení se názvy vykreslují podél ulic. Při výběru místa pro text mají přednost hlavní ulice a popisky se vyhýbají ovládání i značkám místních vrstev. Zapíná je stávající volba **Popisky**. Podklady doplněny pro 162 úseků v severním a 51 úseků v jižním čtverci.
