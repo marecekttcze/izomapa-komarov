@@ -331,9 +331,14 @@
     if (s === state.season && ready) return;
     const wasWinter = state.season === 'winter';
     state.season = s;
-    if (s === 'winter' && state.weather === 'clear') setWeather('snow');
-    if (wasWinter && s !== 'winter' && state.weather === 'snow') setWeather('clear');
-    setWeather(state.weather);
+    if ($('realWeather').checked && realWeather) {
+      applyRealWeather();
+    } else {
+      let weather = state.weather;
+      if (s === 'winter' && weather === 'clear') weather = 'snow';
+      if (wasWinter && s !== 'winter' && weather === 'snow') weather = 'clear';
+      setWeather(weather);
+    }
     if (!ready) return;
     addPreview(s).then(reorder);
     LAYERS.forEach((l) => replaceDay(l, s));
@@ -390,17 +395,19 @@
     planControl?.addEventListener(event, () => setPlan(planControl.checked));
   }
   const snowAllowed = () => state.season === 'autumn' || state.season === 'winter';
-  function setWeather(w) {
-    if (w === 'snow' && !snowAllowed()) w = 'clear';
+  function setWeather(w, {fromForecast = false} = {}) {
+    if (w === 'snow' && !fromForecast && !snowAllowed()) w = 'clear';
     state.weather = w;
     const sb = document.querySelector('[data-w="snow"]');
     sb.disabled = !snowAllowed(); sb.title = snowAllowed() ? '' : 'Sníh jen na podzim a v zimě';
     document.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
   }
-  document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.s !== state.season) $('realWeather').checked = false; setSeason(b.dataset.s); }));
+  document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.s)));
   const saveRW = (v) => { try { localStorage.setItem('izo-realweather', v ? '1' : '0'); } catch {} };
   document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { $('realWeather').checked = false; saveRW(false); setWeather(b.dataset.w); }));
-  applyRealWeather = () => { if ($('realWeather').checked && realWeather) setWeather(realWeather); };
+  applyRealWeather = () => {
+    if ($('realWeather').checked && realWeather) setWeather(realWeather, {fromForecast: true});
+  };
   $('realWeather').addEventListener('change', (e) => { saveRW(e.target.checked); applyRealWeather(); });
   const mapPanelButtons = [...document.querySelectorAll('[data-map-panel]')];
   if ({{POCASI}}) {
@@ -414,8 +421,10 @@
       hourly: 'temperature_2m,precipitation_probability,wind_speed_10m',
     });
     $('weatherSource').href = forecast;
-    let rwOff = false; try { rwOff = localStorage.getItem('izo-realweather') === '0'; } catch {}
-    $('realWeather').checked = !rwOff && !hashTokens.some((t) => SEASON_TOKEN[t] || t === 'noc' || t === 'soumrak');   // sdílený odkaz si drží svůj vzhled
+    let savedWeatherMode;
+    try { savedWeatherMode = localStorage.getItem('izo-realweather'); } catch {}
+    const sharedAppearance = hashTokens.some(t => SEASON_TOKEN[t] || t === 'noc' || t === 'soumrak');
+    $('realWeather').checked = savedWeatherMode === '1' || (savedWeatherMode !== '0' && !sharedAppearance);
   }
   $('mapTools').hidden = mapPanelButtons.every(button => button.hidden);
   for (const button of mapPanelButtons) button.addEventListener('click', () => {
@@ -430,7 +439,7 @@
   if ({{VITR}} || {{POCASI}}) { loadWind(); setInterval(loadWind, 15 * 60 * 1000); }
   document.querySelectorAll('[data-wip]').forEach((b) => b.addEventListener('click', () => { state.wip = b.dataset.wip === '1'; applyVisibility(); viewer.viewport.fitBounds(homeBounds()); }));
   document.querySelectorAll('[data-wip]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.wip === '1') === state.wip)));
-  setSeason(state.season); setWeather(state.weather); applyRealWeather();
+  setSeason(state.season);
   $('night').value = Math.round(state.night * 100);
   $('night').addEventListener('input', (e) => { state.night = e.target.value / 100; $('realTime').checked = false; saveRT(false); applyTime(); });
   // denní doba podle skutečné výšky slunce nad městem (zapíná se volitelně, pamatuje si to prohlížeč)

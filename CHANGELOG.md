@@ -1,5 +1,11 @@
 # Izomapa Komárova – přehled změn
 
+## 27. 11. 2026 – oprava zobrazení skutečného počasí
+
+- Při zapnuté volbě „Podle skutečného počasí“ mapa vykresluje polojasno a zataženo odlišně. Při oddálení se mění mraky, při přiblížení zůstává vidět změna osvětlení.
+- Přepnutí ročního období už automatický režim nevypíná. Pokud Open-Meteo uvádí sněžení a nenulové srážky, sněží i při zobrazení jarních nebo letních dlaždic. Výslovná volba automatického režimu se pamatuje po obnovení stránky. Ruční volby počasí a výhled srážek na tři hodiny zůstávají dostupné. [Dokumentace Open-Meteo](https://open-meteo.com/en/docs)
+- Porovnány obě zdrojové scény, všech 1 020 dlaždic, ruční úpravy, tematické vrstvy a vstupy MHD. Prošlo 34 testů Pythonu a čtyři sady JavaScriptu. V prohlížeči ověřeny vykreslení oblačnosti, déšť, sněžení, mlha, zapamatování režimu, místní vrstvy, sdílení a panel sledovaného letadla. Vydání vychází z původní izomapy [4399075](https://github.com/adamklatovsky/izomapa/commit/439907531596e76f8530c050b597103f88b07c59).
+
 ## 27. 11. 2026 – čas poslední polohy sledovaného letadla
 
 - Po výběru letu panel ukazuje čas poslední hlášené polohy v českém čase a průběžně aktualizované stáří údaje. Veřejný server předává referenční čas odpovědi [adsb.lol](https://adsb.lol/) a mapa od něj odečítá stáří polohy z hlášení.

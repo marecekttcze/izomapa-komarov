@@ -13,7 +13,16 @@
   // real wind for chimney smoke; the map camera looks from the south-west, so east is right and up, north is left and up
   let realWind = null, realWeather = null, applyRealWeather = () => {};
   // model hlásí kód srážek i při 0 mm: padat smí jen to, co opravdu padá
-  const wmoWeather = (c, mm) => mm === 0 && ((c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95) ? 'clear' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : 'clear';
+  function wmoWeather(code, precipitation) {
+    if (code === 2) return 'partly-cloudy';
+    if (code === 3) return 'overcast';
+    if (code === 45 || code === 48) return 'fog';
+    if (precipitation > 0) {
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain';
+    }
+    return 'clear';
+  }
   let lastWeather = null, lastPrecipitation = null, weatherUnavailable = false;
   const localWeatherTime = new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit' });
   const weatherLabel = code => ['Jasno', 'Skoro jasno', 'Polojasno', 'Zataženo'][code]

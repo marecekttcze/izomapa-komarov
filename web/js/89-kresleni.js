@@ -285,10 +285,11 @@
         }
       }
     }
-    // mraky (jen při oddálení); při dešti a sněžení tmavší a víc
+    // Mraky jsou vidět při oddálení. Zataženo má tmavší mraky jako při srážkách.
     {
       const fade = Math.max(0, Math.min(1, (0.45 - sx) / 0.25));
-      const dark = night > 0.5 ? 2 : (state.weather === 'rain' || state.weather === 'snow') ? 1 : 0;
+      const darkerClouds = state.weather === 'overcast' || state.weather === 'rain' || state.weather === 'snow';
+      const dark = night > 0.5 ? 2 : darkerClouds ? 1 : 0;
       clouds.forEach((c, i) => {
         c.x += dt * (state.weather === 'rain' ? 30 : 14); if (c.x > MX1 + 1800) c.x = MX0 - 1800;
         if (fade <= 0 || (state.weather === 'clear' && i > 20)) return;
@@ -324,8 +325,11 @@
         ctx.restore(); ctx.globalAlpha = 1;
       }
     }
-    // počasí
-    if (state.weather === 'rain') {
+    // Změna světla při oblačnosti je patrná i tam, kde při přiblížení mraky mizí.
+    if (state.weather === 'partly-cloudy' || state.weather === 'overcast') {
+      ctx.fillStyle = state.weather === 'overcast' ? 'rgba(32,42,58,0.17)' : 'rgba(32,42,58,0.06)';
+      ctx.fillRect(0, 0, cw, ch);
+    } else if (state.weather === 'rain') {
       ctx.fillStyle = 'rgba(20,28,44,0.16)'; ctx.fillRect(0, 0, cw, ch);
       ctx.fillStyle = night > 0.5 ? 'rgba(150,170,200,0.45)' : 'rgba(210,225,245,0.55)';
       for (const d of drops) {
