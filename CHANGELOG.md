@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 27. 11. 2026 – čas poslední polohy sledovaného letadla
+
+- Po výběru letu panel ukazuje čas poslední hlášené polohy v českém čase a průběžně aktualizované stáří údaje. Veřejný server předává referenční čas odpovědi [adsb.lol](https://adsb.lol/) a mapa od něj odečítá stáří polohy z hlášení.
+- Opakovaná odpověď, starší poloha ani dočasná nedostupnost zdroje údaj neomladí. Pokud u letu zatím žádný ověřitelný čas nepřišel, panel zobrazí „Čas polohy není k dispozici“.
+- Na mobilu se panel vejde vedle tlačítek přiblížení a nad lištu ročních období. Ověřeno od šířky 320 px v prohlížeči.
+- Porovnány obě zdrojové scény, všech 1 020 dlaždic, ruční úpravy, tematické vrstvy a vstupy MHD. Prošlo 34 testů Pythonu, čtyři sady JavaScriptu a zkoušky sledování letadla, sdílení a místních funkcí v prohlížeči. Vydání vychází z původní izomapy [4399075](https://github.com/adamklatovsky/izomapa/commit/439907531596e76f8530c050b597103f88b07c59).
+
 ## 26. 11. 2026 – živá letadla a vykreslování dopravy
 
 - Převzata původní izomapa [4399075](https://github.com/adamklatovsky/izomapa/commit/439907531596e76f8530c050b597103f88b07c59). Po výběru letu se zobrazuje název typu podle [ICAO Doc 8643](https://www.icao.int/operational-safety/doc-8643-aircraft-type-designators/search), pokud zdroj dodá odpovídající kód. Typ se doplní i v okamžiku, kdy přijde v dalším hlášení.

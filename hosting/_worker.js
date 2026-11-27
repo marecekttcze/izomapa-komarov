@@ -122,7 +122,7 @@ export default {
         return await cached(request, '/api/flights', 15, async () => {
           const data = await readJSON('https://api.adsb.lol/v2/point/49.18/16.62/35');
           if (!Array.isArray(data.ac)) throw new Error('Chybí seznam letadel');
-          return {ac: data.ac};
+          return {ac: data.ac, now: data.now};
         });
       } catch {
         return json({ac: []}, 502);

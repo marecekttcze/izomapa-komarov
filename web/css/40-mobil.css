@@ -29,6 +29,13 @@
   .controls #share { display: none; }
   .controls #fullscreen { display: inline-grid; place-items: center; }
   .controls .px-btn { width: 44px; height: 44px; opacity: .92; }
+  .follow:has(.flight-position-age) {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: calc(max(8px, env(safe-area-inset-right, 0px)) + 50px);
+    bottom: calc(var(--mobile-bar) + 6px);
+    width: auto; max-width: none; transform: none;
+  }
+  .follow:has(.flight-position-age) .px-btn { width: 44px; height: 44px; }
   details summary, .realtime, .layers label { min-height: 44px; display: flex; align-items: center; }
   .panel .px-btn, .search input, .results button, .places button,
   .thematic-controls label, #thematic-event-list button { min-height: 44px; }

@@ -151,8 +151,27 @@
     hover: null,
     follow: null,
     lastFetch: 0,
+    nextPositionLabel: 0,
     off: false
   };
+
+  const flightClock = new Intl.DateTimeFormat('cs-CZ', {
+    timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+
+  function planePositionText(positionAt) {
+    if (positionAt === null) return 'Čas polohy není k dispozici';
+    const seconds = Math.max(0, Math.floor((Date.now() - positionAt) / 1000));
+    const age = seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min`;
+    return `Poslední poloha v ${flightClock.format(positionAt)} · před ${age}`;
+  }
+
+  function flightTimestampMs(timestamp) {
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return null;
+    // adsb.lol má na tomto koncovém bodu „now“ v milisekundách, readsb i OpenSky používají sekundy.
+    const ms = timestamp < 1e11 ? timestamp * 1000 : timestamp;
+    return ms <= 8.64e15 ? ms : null;
+  }
 
   function planeVisualH(p) {
     // V úrovni mraků (~150-220 m) nebo nad nimi (~340-480 m)
@@ -165,7 +184,12 @@
       if (MHD.follow !== null) MHD.follow = null;
       $('follow').hidden = false;
       const b = document.createElement('b'); b.textContent = `✈️ Let ${p.callsign}`;
-      $('followTxt').replaceChildren(b, ` · ${p.name || p.model || (p.cat === 'jet' ? 'Dopravní letadlo' : 'Sportovní letadlo')} · Výška: ${Math.round(p.alt)} m (${Math.round(p.alt * 3.2808)} ft) · Rychlost: ${Math.round(p.speed * 3.6)} km/h`);
+      const position = document.createElement('span');
+      position.className = 'flight-position-age';
+      position.id = 'flightPositionAge';
+      position.setAttribute('aria-live', 'off');
+      position.textContent = planePositionText(p.positionAt);
+      $('followTxt').replaceChildren(b, ` · ${p.name || p.model || (p.cat === 'jet' ? 'Dopravní letadlo' : 'Sportovní letadlo')} · Výška: ${Math.round(p.alt)} m (${Math.round(p.alt * 3.2808)} ft) · Rychlost: ${Math.round(p.speed * 3.6)} km/h`, position);
       closeCard();
     } else {
       $('follow').hidden = true;
@@ -182,22 +206,25 @@
           country: r[2] || '',
           lon: r[5], lat: r[6], alt, speed, track: r[10] || 0,
           cat: k.cat,
-          model: ''
+          model: '', positionAt: flightTimestampMs(r[3])
         };
       });
     }
     const ac = d?.ac || d?.aircraft;
     if (Array.isArray(ac)) {
+      const now = flightTimestampMs(d.now);
       return ac.filter((a) => a.lat != null && a.lon != null && a.alt_baro !== 'ground').map((a) => {
         const alt = (a.alt_geom ?? a.alt_baro ?? 25000) * 0.3048;
         const speed = (a.gs || 400) * 0.5144, k = acClass(a.t || '', alt, speed);
+        const age = a.seen_pos;
+        const positionAt = now !== null && Number.isFinite(age) && age >= 0 && age * 1000 < now ? now - age * 1000 : null;
         return {
           id: a.hex || a.flight,
           callsign: (a.flight || '').trim() || (a.r || a.hex || '').trim(),
           country: '',
           lon: a.lon, lat: a.lat, alt, speed, track: a.track || a.mag_heading || 0,
           cat: k.cat,
-          model: a.t || '', name: k.name
+          model: a.t || '', name: k.name, positionAt
         };
       });
     }
@@ -212,8 +239,11 @@
       const tx = (f.lon - cam.lon0) * cam.kx, ty = (f.lat - cam.lat0) * cam.ky;
       let existing = PLANES.list.get(f.id);
       if (existing) {
-        existing.x += (tx - existing.x) * 0.35;
-        existing.y += (ty - existing.y) * 0.35;
+        if (f.positionAt === null || existing.positionAt === null || f.positionAt >= existing.positionAt) {
+          existing.x += (tx - existing.x) * 0.35;
+          existing.y += (ty - existing.y) * 0.35;
+          existing.positionAt = f.positionAt ?? existing.positionAt;
+        }
         existing.speed = f.speed;
         existing.track = f.track;
         existing.alt = f.alt;
@@ -224,7 +254,7 @@
           id: f.id, callsign: f.callsign, country: f.country,
           cat: f.cat, model: f.model, name: f.name,
           lon: f.lon, lat: f.lat, alt: f.alt, speed: f.speed, track: f.track,
-          x: tx, y: ty, trail: [], lastSeen: now
+          x: tx, y: ty, trail: [], lastSeen: now, positionAt: f.positionAt
         });
       }
     }
@@ -250,6 +280,14 @@
   }
 
   function stepPlanes(dt, now) {
+    if (PLANES.follow && now >= PLANES.nextPositionLabel) {
+      PLANES.nextPositionLabel = now + 1000;
+      const label = $('flightPositionAge'), plane = PLANES.list.get(PLANES.follow);
+      if (label && plane && !$('follow').hidden) {
+        const text = planePositionText(plane.positionAt);
+        if (label.textContent !== text) label.textContent = text;
+      }
+    }
     if (!PLANES.off && now - PLANES.lastFetch > 20000) {
       PLANES.lastFetch = now;
       fetchFlights();

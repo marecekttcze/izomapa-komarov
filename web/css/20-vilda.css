@@ -1,6 +1,7 @@
 .follow { position: fixed; left: 50%; width: max-content; max-width: calc(100vw - 32px); bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px;
   background: var(--panel); border: 2px solid var(--edge); box-shadow: 4px 4px 0 rgba(0, 0, 0, .35); font-size: .9rem; max-width: calc(100vw - 32px); }
 .follow b { font-family: var(--display); font-weight: 500; }
+.flight-position-age { display: block; margin-top: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .follow .px-btn { width: 32px; height: 32px; padding: 0; flex: none; }
 @media (max-width: 640px) { .follow { bottom: 72px; } }
 dialog.help .vd-hero { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
