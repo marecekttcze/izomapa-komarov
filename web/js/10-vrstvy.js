@@ -30,6 +30,9 @@
   const verOf = (description) => description.ver ? `?v=${description.ver}` : VER;
   const solid = (r, g, b) => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, 0, 2, 2); return c.toDataURL(); };
   let warmItem = null, darkItem = null, ready = false;
+  // Zimní dlaždice mohou převzít aktuální vzhled, vybrané období dál slouží i pro sdílení.
+  let renderedSeason = state.season;
+  const hasWinterTiles = LAYERS.every(l => l.src('winter'));
   const versionedSource = (description) => {
     // Verzi přiřadit PŘED addTiledImage: událost add-item už přichází po prvních požadavcích.
     const im = description && description.Image;
@@ -98,14 +101,14 @@
   };
   let xmasUser = null;                                         // ruční přepnutí v menu (jen v tomto prohlížeči)
   const xmasOn = () => !!VANOCE && (xmasUser ?? inXmasDates());
-  const xmasShow = () => xmasOn() && (state.season === 'winter' || state.season === 'autumn');   // ručně zvolené jaro nebo léto výzdobu nemá
+  const xmasShow = () => xmasOn() && (renderedSeason === 'winter' || renderedSeason === 'autumn');
   function applyExtras() {
     if (!ready && !LAYERS.some((l) => l.day)) return;
     $('l-xmas').checked = xmasOn();
     $('l-xmas').closest('label').hidden = !VANOCE;
     const want = (l) => {
       const w = {};
-      if (xmasShow()) { const v = state.season === 'winter' ? 'xmas_winter' : 'xmas_autumn'; if (l.src(v)) w.xmas = v; }
+      if (xmasShow()) { const v = renderedSeason === 'winter' ? 'xmas_winter' : 'xmas_autumn'; if (l.src(v)) w.xmas = v; }
       return w;
     };
     for (const l of LAYERS) {
@@ -143,9 +146,9 @@
   };
 
   async function initLayers() {
-    await addPreview(state.season);
+    await addPreview(renderedSeason);
     $('loading').hidden = true;
-    await Promise.all(LAYERS.map(async (l) => { l.day = l.base = await add({ tileSource: layerSource(l, state.season), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l) }); }));
+    await Promise.all(LAYERS.map(async (l) => { l.day = l.base = await add({ tileSource: layerSource(l, renderedSeason), x: l.x, y: l.y, width: l.w, opacity: layerOpacity(l) }); }));
     reorder();
     // tónování soumraku a noci jen přes pixely mapy (source-atop), jinak byl v noci vidět obdélník kolem mapy
     warmItem = await add({ tileSource: { type: 'image', url: solid(255, 160, 90) }, x: -60, y: -60, width: 200, opacity: 0, compositeOperation: 'source-atop' });
@@ -214,6 +217,7 @@
       planControl.checked = true;
       planControl.dispatchEvent(new Event('change'));
     } else if (planControl?.checked) setPlan(true);
+    updateSeasonTiles();
     applyVisibility(); applyTime(); loadMini(); tickReal();
     viewer.viewport.fitBounds(homeBounds(), true);
     { const b = homeBounds(), side = Math.max(b.width, b.height) * 1.04, tx = b.x - (side - b.width) / 2, ty = b.y - (side - b.height) / 2;   // čtverec kolem mapy místo 200 × 200: omezení oddálení a posunu platí k mapě
@@ -339,9 +343,16 @@
       if (wasWinter && s !== 'winter' && weather === 'snow') weather = 'clear';
       setWeather(weather);
     }
-    if (!ready) return;
-    addPreview(s).then(reorder);
-    LAYERS.forEach((l) => replaceDay(l, s));
+  }
+
+  function updateSeasonTiles() {
+    const snowCover = $('realWeather').checked && hasWinterTiles && snowDepthCm(lastWeather) > 0;
+    const season = snowCover ? 'winter' : state.season;
+    $('realSnowStatus').hidden = !snowCover || state.season === 'winter';
+    if (!ready || season === renderedSeason) return;
+    renderedSeason = season;
+    addPreview(season).then(reorder);
+    LAYERS.forEach((l) => replaceDay(l, season));
     loadMini();
     applyExtras();
   }
@@ -380,7 +391,7 @@
     if (!TILES.plan || !ready || state.plan === enabled) return;
     state.plan = enabled;
     const layer = LAYERS.find(l => l.key === 'c0_0');
-    replaceDay(layer, state.season);
+    replaceDay(layer, renderedSeason);
     replaceLights(layer);
     if (!enabled) {
       if (isPlanned(state.sel?.name)) state.sel = null;
@@ -401,12 +412,14 @@
     const sb = document.querySelector('[data-w="snow"]');
     sb.disabled = !snowAllowed(); sb.title = snowAllowed() ? '' : 'Sníh jen na podzim a v zimě';
     document.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
+    updateSeasonTiles();
   }
   document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => setSeason(b.dataset.s)));
   const saveRW = (v) => { try { localStorage.setItem('izo-realweather', v ? '1' : '0'); } catch {} };
   document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { $('realWeather').checked = false; saveRW(false); setWeather(b.dataset.w); }));
   applyRealWeather = () => {
     if ($('realWeather').checked && realWeather) setWeather(realWeather, {fromForecast: true});
+    else updateSeasonTiles();
   };
   $('realWeather').addEventListener('change', (e) => { saveRW(e.target.checked); applyRealWeather(); });
   const mapPanelButtons = [...document.querySelectorAll('[data-map-panel]')];
@@ -418,7 +431,7 @@
       latitude: OV.cam.lat0, longitude: OV.cam.lon0, timezone: 'Europe/Prague',
       current: weatherUrl.searchParams.get('current'),
       minutely_15: 'precipitation',
-      hourly: 'temperature_2m,precipitation_probability,wind_speed_10m',
+      hourly: 'temperature_2m,precipitation_probability,wind_speed_10m,snow_depth',
     });
     $('weatherSource').href = forecast;
     let savedWeatherMode;

@@ -24,6 +24,7 @@
     return 'clear';
   }
   let lastWeather = null, lastPrecipitation = null, weatherUnavailable = false;
+  const snowDepthCm = c => Number.isFinite(c?.snow_depth) && c.snow_depth >= 0 ? c.snow_depth * 100 : null;
   const localWeatherTime = new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit' });
   const weatherLabel = code => ['Jasno', 'Skoro jasno', 'Polojasno', 'Zataženo'][code]
     || (code === 45 || code === 48 ? 'Mlha' : code >= 95 ? 'Bouřky'
@@ -45,6 +46,7 @@
     $('weatherWind').textContent = value(Math.round(c.wind_speed_10m * 3.6), ' km/h') + (c.wind_speed_10m > 0 ? ' · od ' + direction : '');
     $('weatherRain').textContent = value(c.precipitation, ' mm');
     $('weatherHumidity').textContent = value(c.relative_humidity_2m, ' %');
+    $('weatherSnowDepth').textContent = value(snowDepthCm(c), ' cm');
     $('weatherDetail').textContent = 'Model k ' + time + (unavailable ? ' · poslední dostupný údaj' : '');
     $('weatherValues').hidden = false;
   }
@@ -92,6 +94,7 @@
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,weather_code',
   });
   if ({{POCASI}}) {
+    weatherUrl.searchParams.set('current', weatherUrl.searchParams.get('current') + ',snow_depth');
     weatherUrl.searchParams.set('minutely_15', 'precipitation');
     weatherUrl.searchParams.set('forecast_minutely_15', '16');
   }

@@ -21,10 +21,10 @@
     thematic?.draw(sx, ox, oy, cw, ch);
     farm?.draw(now, sx, ox, oy, cw, ch, state.night);
     const vis = (ix, iy, m = 40) => { const x = ox + ix * sx, y = oy + iy * sx; return x > -m && y > -m && x < cw + m && y < ch + m; };
-    const night = state.night, t = now / 1000, snowy = state.season === 'winter';
+    const night = state.night, t = now / 1000, snowy = renderedSeason === 'winter';
     const frameView = pluginFrames.length ? {
       sx, ox, oy, cw, ch, dpr, dt, now, moving,
-      night, season: state.season, weather: state.weather, snowy, wind: realWind, eco: eco || SLOW,
+      night, season: renderedSeason, weather: state.weather, snowy, wind: realWind, eco: eco || SLOW,
       toScreen: (ix, iy) => [ox + ix * sx, oy + iy * sx],
       vis,
     } : null;
@@ -139,7 +139,7 @@
         if (state.weather === 'rain') share *= 0.45; else if (state.weather === 'snow') share *= 0.75;
         if (eco || SLOW) share *= 0.5;
         const nb = Math.min(4, Math.round(night * 5)), list = [], rain = state.weather === 'rain';
-        const bikeF = (BIKE_SEASON[state.season] ?? 0.5) * (state.weather === 'rain' ? 0.3 : state.weather === 'snow' ? 0.15 : 1);
+        const bikeF = (BIKE_SEASON[renderedSeason] ?? 0.5) * (state.weather === 'rain' ? 0.3 : state.weather === 'snow' ? 0.15 : 1);
         for (const p of PEOPLE) {
           if (p.q > (p.bike ? share * bikeF : share) || !shown(p.k)) continue;
           const P = pPos(p), ip = toImg(P[0], P[1], P[2]);
@@ -166,9 +166,9 @@
           const s1 = toImg(P[0] + P[3] * 0.05, P[1] + P[4] * 0.05, P[2]), back = s1[1] - ip[1] < 0, mir = s1[0] - ip[0] < 0, fr = p.moving ? Math.floor(p.ph) % 4 : 0;
           if (p.bike) {                                      // cyklista: z boku, nebo zepředu / zezadu, když jede po obrazovce svisle
             const sdx = s1[0] - ip[0], sdy = s1[1] - ip[1], view = Math.abs(sdx) > Math.abs(sdy) * 0.5 ? 's' : back ? 'b' : 'f';
-            const o = outfitOf(state.season, p.oi, false), X = ox + ip[0] * sx, Y = oy + ip[1] * sx, w = view === 's' ? 7 : 2;
+            const o = outfitOf(renderedSeason, p.oi, false), X = ox + ip[0] * sx, Y = oy + ip[1] * sx, w = view === 's' ? 7 : 2;
             ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(X - w * u, Y - 0.6 * u, 2 * w * u, Math.max(1, u));
-            ctx.drawImage(bikeSprite(o, state.season + p.oi, p.bike, view, sdx < 0, p.moving ? Math.floor(p.ph) % 4 : 0, nb), X - (BCX + 1) * u, Y - (BBASE + 2) * u, (BGW + 2) * u, (BGH + 2) * u);
+            ctx.drawImage(bikeSprite(o, renderedSeason + p.oi, p.bike, view, sdx < 0, p.moving ? Math.floor(p.ph) % 4 : 0, nb), X - (BCX + 1) * u, Y - (BBASE + 2) * u, (BGW + 2) * u, (BGH + 2) * u);
             continue;
           }
           const L = Math.hypot(P[3], P[4]) || 1, nx = -P[4] / L, ny = P[3] / L;   // kolmo ke směru chůze
@@ -179,8 +179,8 @@
           const all = [['m', [P[0], P[1], P[2], ip], p.oi], ...comp].sort((a, b) => a[1][3][1] - b[1][3][1]);
           for (const [t, q, oi] of all) {
             if (t !== 'm' && hidden(q[0], q[1], q[2], q[3])) continue;
-            const kid = t === 'k', o = outfitOf(state.season, oi, kid);
-            put(o, state.season + (kid ? 'k' : '') + oi, q[3], back, mir, fr);
+            const kid = t === 'k', o = outfitOf(renderedSeason, oi, kid);
+            put(o, renderedSeason + (kid ? 'k' : '') + oi, q[3], back, mir, fr);
           }
           if (p.dog) { const q = near(-0.9, 0.9); if (!hidden(q[0], q[1], q[2], q[3])) drawDogAt(ox + q[3][0] * sx, oy + q[3][1] * sx, u, mir, fr, p.dog); }
         }
@@ -268,7 +268,7 @@
     // kouř z komínů
     if ($('l-smoke').checked && sx > 0.3) {
       // kouř: v létě vůbec, na jaře jen ojediněle, na podzim a v zimě víc (ale ne z každého domu)
-      const prob = { spring: 0.04, summer: 0, autumn: 0.14, winter: 0.24 }[state.season] * (1 + night * 0.4);
+      const prob = { spring: 0.04, summer: 0, autumn: 0.14, winter: 0.24 }[renderedSeason] * (1 + night * 0.4);
       const q = Math.max(1, Math.round(sx * 2));
       const wind = realWind ? realWind.strength : state.weather === 'rain' ? 1.8 : 1;
       const driftX = realWind ? realWind.dx : 1, driftY = realWind ? realWind.dy : 0;
@@ -352,7 +352,7 @@
     }
     runFrameLayer('top', frameView, t);
     if (mini.offsetParent) {                               // na mobilu je minimapa skrytá; jinak kreslit jen při změně
-      const b = viewer.viewport.getBounds(true), mk = [b.x.toFixed(4), b.y.toFixed(4), b.width.toFixed(4), state.season, state.night > 0.35 ? state.night.toFixed(2) : 0, state.wip, Object.keys(miniImgs).length, cw].join('|');
+      const b = viewer.viewport.getBounds(true), mk = [b.x.toFixed(4), b.y.toFixed(4), b.width.toFixed(4), renderedSeason, state.night > 0.35 ? state.night.toFixed(2) : 0, state.wip, Object.keys(miniImgs).length, cw].join('|');
       if (mk !== miniKey) { miniKey = mk; drawMini(); }
       const m = cam.mpp / sx, st = m < 1 ? `1\u00a0px = ${Math.round(m * 100)}\u00a0cm` : `1\u00a0px = ${Math.round(m)}\u00a0m`;
       if (st !== scaleTxt) { scaleTxt = st; $('scale').textContent = st; }

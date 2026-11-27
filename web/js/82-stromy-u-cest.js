@@ -6,7 +6,7 @@
   // node render.mjs stromy=…); kresbu strom vybírá stejně jako render.html: podle hashe světových souřadnic, velikost podle výšky.
   const STROMY = {};
   const stromy = () => {
-    const s = state.season;
+    const s = renderedSeason;
     if (!STROMY[s]) {
       STROMY[s] = { ok: false };
       Promise.all([fetch(`stromy/${s}.json`).then((r) => r.json()), new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = `stromy/${s}.png`; })])
@@ -82,7 +82,7 @@
   }
   // je v bodě obrázku (ix, iy) neprůhledný pixel přesné kresby stromu q = [2, slot, L, T, k]? (kmen i koruna; chodec za ním zmizí)
   function stromPixel(q, ix, iy) {
-    const A = STROMY[state.season]; if (!A || !A.ok) return false;
+    const A = STROMY[renderedSeason]; if (!A || !A.ok) return false;
     alfa(A);
     const [, slot, L, T, k] = q, u = Math.floor((ix - L) / k), v = Math.floor((iy - T) / k);
     if (u < 0 || v < 0 || u >= A.CW || v >= A.CH || !A.alfa.width) return false;
@@ -125,7 +125,7 @@
     occX.clearRect(0, 0, w, h); occX.imageSmoothingEnabled = false; occX.globalCompositeOperation = 'source-over';
     occX.drawImage(img, 0, 0, w, h);
     occX.globalCompositeOperation = 'destination-out';
-    const A = STROMY[state.season], P = (p) => [ox + p[0] * sx - X0, oy + p[1] * sx - Y0];
+    const A = STROMY[renderedSeason], P = (p) => [ox + p[0] * sx - X0, oy + p[1] * sx - Y0];
     for (const q of sh) if (q[0] === 2) {                                         // pixely kresby stromu vyříznou auto
       const [, slot, L, T, k] = q, cw = A.CW, chh = A.CH;
       occX.drawImage(A.im, (slot % 16) * cw, Math.floor(slot / 16) * chh, cw, chh, ox + L * sx - X0, oy + T * sx - Y0, cw * k * sx, chh * k * sx);

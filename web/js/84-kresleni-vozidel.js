@@ -82,7 +82,7 @@
     const h0 = o.z ?? gz(cxw, cyw);                                            // výška silnice (na mostovce mostovka), jinak terén
     const base = toImg(cxw, cyw, h0);
     const nd = ndirOf(isBus), k = ((Math.round(Math.atan2(fy_, fx_) / (Math.PI * 2) * nd) % nd) + nd) % nd;
-    const spr = vehicleSprite(col, k, isBus, len, wid, state.season === 'winter');
+    const spr = vehicleSprite(col, k, isBus, len, wid, renderedSeason === 'winter');
     drawBehindTrees(spr.c, base[0] + spr.x0, base[1] + spr.y0, spr.c.width, spr.c.height, cxw, cyw, h0, sx, ox, oy);
     if (isBus) {                                              // velký vůz zakryje lidi za sebou (výška ~3 m)
       const P = [];

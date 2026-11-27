@@ -2,11 +2,18 @@
   const mini = $('mini'), mctx = mini.getContext('2d');
   let miniImgs = {}, HB = null;
   function loadMini() {
+    const season = renderedSeason;
     for (const l of LAYERS) {
-      const d = l.src(state.season); if (!d) continue;
+      const d = l.src(season); if (!d) continue;
       const w = +d.Image.Size.Width, h = +d.Image.Size.Height;
       const maxl = Math.ceil(Math.log2(Math.max(w, h))), k = Math.ceil(Math.log2(w / 440));
-      const img = new Image(); img.onload = () => { miniImgs[l.key] = img; }; img.src = d.Image.Url + `${maxl - k}/0_0.${d.Image.Format || "png"}${verOf(d)}`;
+      const img = new Image();
+      img.onload = () => {
+        if (season !== renderedSeason) return;
+        miniImgs[l.key] = img;
+        miniKey = '';
+      };
+      img.src = d.Image.Url + `${maxl - k}/0_0.${d.Image.Format || "png"}${verOf(d)}`;
       l.hrel = h / w;
     }
   }

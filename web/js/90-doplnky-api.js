@@ -41,10 +41,10 @@
       if (Number.isFinite(x) && Number.isFinite(y)) viewer.viewport.panTo(new OpenSeadragon.Point(x / W, y / W), !animated);
       if (Number.isFinite(zoom)) viewer.viewport.zoomTo(zoom, null, !animated);
     },
-    getEnvironment: () => ({ night: state.night, rain: state.weather === 'rain', weather: state.weather, season: state.season, realTime: $('realTime').checked, realWeather: $('realWeather').checked }),
+    getEnvironment: () => ({ night: state.night, rain: state.weather === 'rain', weather: state.weather, season: state.season, renderedSeason, realTime: $('realTime').checked, realWeather: $('realWeather').checked }),
     setEnvironment(env = {}) {
       if (env.season) setSeason(env.season);
-      if (env.realWeather !== undefined) { $('realWeather').checked = Boolean(env.realWeather); if (env.realWeather) applyRealWeather(); }
+      if (env.realWeather !== undefined) { $('realWeather').checked = Boolean(env.realWeather); applyRealWeather(); }
       else if (env.weather !== undefined || env.rain !== undefined) $('realWeather').checked = false;
       const w = env.weather !== undefined ? env.weather : (env.rain !== undefined ? (env.rain ? 'rain' : 'clear') : undefined);
       if (w !== undefined) setWeather(w);

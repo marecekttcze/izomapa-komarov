@@ -1,5 +1,11 @@
 # Izomapa Komárova – přehled změn
 
+## 27. 11. 2026 – sníh na zemi podle skutečného počasí
+
+- Při zapnuté volbě „Podle skutečného počasí“ mapa použije zimní dlaždice, pokud model pro střed Komárova hlásí kladnou výšku sněhu na zemi. Padající sníh se dál zobrazuje podle právě probíhajících srážek. Po odtání nebo vypnutí automatického režimu se vrátí vybrané období.
+- V panelu Počasí je nově modelová výška sněhu v centimetrech. Pokud chybí, zobrazí se pomlčka. U volby automatického počasí je vidět, kdy sníh přebírá vzhled mapy. Zdroj je doplněný na stránce Data. [Dokumentace Open-Meteo](https://open-meteo.com/en/docs)
+- Porovnány obě scény, všech 1 020 dlaždic, ruční úpravy, tematické vrstvy a vstupy MHD. Prošlo 34 testů Pythonu a čtyři sady JavaScriptu. V prohlížeči ověřeny sníh na zemi bez sněžení, návrat po odtání, ruční volby, sdílení a místní vrstvy. Vydání vychází z původní izomapy [4399075](https://github.com/adamklatovsky/izomapa/commit/439907531596e76f8530c050b597103f88b07c59).
+
 ## 27. 11. 2026 – oprava zobrazení skutečného počasí
 
 - Při zapnuté volbě „Podle skutečného počasí“ mapa vykresluje polojasno a zataženo odlišně. Při oddálení se mění mraky, při přiblížení zůstává vidět změna osvětlení.
