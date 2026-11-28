@@ -3,7 +3,8 @@
   let shareSelection = null, selectionRevision = 0;
   function showCard({ title, text, rows, lon, lat, k, sources = [], link, linkText, target, shareKind = 'misto', shareId }) {
     selectionRevision++;
-    shareSelection = [shareKind, title, Number(lat.toFixed(6)), Number(lon.toFixed(6)), k, shareId];
+    const geo = Number.isFinite(lon) && Number.isFinite(lat);
+    shareSelection = geo ? [shareKind, title, Number(lat.toFixed(6)), Number(lon.toFixed(6)), k, shareId] : null;
     $('cardTitle').textContent = title;
     if (k && !(LAYERS.find((l) => l.key === k) || {}).status?.startsWith('hotovo')) { const t = document.createElement('span'); t.className = 'wip-tag'; t.textContent = 'Rozpracováno'; $('cardTitle').append(' ', t); }
     $('cardText').hidden = !text; $('cardText').textContent = text || '';
@@ -24,16 +25,20 @@
       btn.textContent = linkText || `Přejít na mapu ${title} ↗`;
       links.append(btn);
     }
-    const a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener';
-    a.href = `https://mapy.cz/zakladni?x=${lon.toFixed(6)}&y=${lat.toFixed(6)}&z=19&source=coor&id=${lon.toFixed(6)}%2C${lat.toFixed(6)}`;
-    a.textContent = 'Ukázat ve skutečnosti (Mapy.cz)';
-    const s = document.createElement('a'); s.target = '_blank'; s.rel = 'noopener';
-    s.href = `https://mapy.cz/letecka?x=${lon.toFixed(6)}&y=${lat.toFixed(6)}&z=19`; s.textContent = 'Letecký snímek';
-    links.append(a, s);
+    if (geo) {
+      const a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener';
+      a.href = `https://mapy.cz/zakladni?x=${lon.toFixed(6)}&y=${lat.toFixed(6)}&z=19&source=coor&id=${lon.toFixed(6)}%2C${lat.toFixed(6)}`;
+      a.textContent = 'Ukázat ve skutečnosti (Mapy.cz)';
+      const s = document.createElement('a'); s.target = '_blank'; s.rel = 'noopener';
+      s.href = `https://mapy.cz/letecka?x=${lon.toFixed(6)}&y=${lat.toFixed(6)}&z=19`; s.textContent = 'Letecký snímek';
+      links.append(a, s);
+    }
     $('card').style.transform = '';
     $('card').hidden = false;
     showTown(title);
-    setReport(`pt:${lat.toFixed(5)},${lon.toFixed(5)}`, title, lon, lat);     // výchozí cíl hlášení = místo, budova ho přepíše
+    $('report').hidden = !HLASENI || !geo;
+    if (geo) setReport(`pt:${lat.toFixed(5)},${lon.toFixed(5)}`, title, lon, lat);     // výchozí cíl hlášení = místo, budova ho přepíše
+    else repTarget = null;
   }
   function showThematicPoint(point) {
     state.sel = state.hover = null;

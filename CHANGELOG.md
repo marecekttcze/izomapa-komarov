@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 28. 11. 2026 – plynulejší vykreslování a spolehlivější načítání
+
+- Převzata původní izomapa [469884e](https://github.com/adamklatovsky/izomapa/commit/469884ef627ff97102ae3eb338cc20324953e1c1). Při animaci vozidel a chodců se stromy a mostovky vyhledávají podle číselných klíčů. Trasy sypačů se promítnou do mapy při načtení a v dalších snímcích se používají hotové souřadnice.
+- Po výpadku stahování dat čtverce se je mapa může pokusit načíst znovu. Chyba v jednotlivém snímku nezastaví animace. Na minimapě se správně ukončí přetahování i při přerušení dotyku.
+- Výpočet jízdního řádu pro včerejšek a zítřek pracuje s pražským datem i na přelomu měsíce nebo roku. S velkým jízdním řádem pracuje bez rozbalení celého seznamu délek cest. Cestující na nástupištích dostávají údaje o spojích i při skryté vrstvě Doprava.
+- Nástroje pro budoucí sestavování lépe zpracují prázdné čtverce, dílčí ruční podklady, české kódování a chyby stahování. Přibyla podpora doplňkových zdrojů v patičce a návody v původním projektu. Komárov dál uvádí místní zdroje na stránce Data.
+- Při sloučení zůstaly zachované ruční půdorysy a doplněné stavby Komárova i přehled akcí v kartě radnice. Porovnány obě zdrojové scény, všech 1 020 dlaždic, místní modely, popisky, tematické vrstvy a vstupy IDS JMK. Vydání používá stávající ověřené mapové podklady.
+- Prošlo 43 testů Pythonu a pět sad JavaScriptu. V prohlížeči ověřeny opakované načtení po chybě HTTP 503, karta bez souřadnic, MHD při skryté dopravě a trasy sypačů. Prošly také místní vrstvy, karta radnice, sdílení, mobilní ovládání, sníh na zemi, vánoční vrstva a čas poslední polohy letadla.
+
 ## 27. 11. 2026 – sníh na zemi podle skutečného počasí
 
 - Při zapnuté volbě „Podle skutečného počasí“ mapa použije zimní dlaždice, pokud model pro střed Komárova hlásí kladnou výšku sněhu na zemi. Padající sníh se dál zobrazuje podle právě probíhajících srážek. Po odtání nebo vypnutí automatického režimu se vrátí vybrané období.
