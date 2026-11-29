@@ -44,8 +44,14 @@
   }).catch(() => {});
   // adresy celé mapy jsou ve zvláštním souboru, načtou se při prvním psaní do hledání
   let addrLoad = null;
-  const loadAddr = () => addrLoad || (addrLoad = fetch('search.json' + VER).then((r) => r.json()).then((A) => {
-    for (const [a, k, cx, cy, i, kind] of A) index.push({ label: a, kind: kind || 'adresa', k, n: norm(a), go: () => { goTo(cx, cy, 2); loadChunk(k).then((c) => c && showBuilding(c.buildings[i])); } });
+  const getVersionedJson = url => fetch(url).then(response => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  });
+  // nestáhlo se: addrLoad = null, další focus nebo psaní zkusí znovu; do indexu se přidá až celý soubor, takže se adresy nezdvojí
+  const loadAddr = () => addrLoad || (addrLoad = getVersionedJson('search.json' + VER).then((A) => {
+    const adresy = A.map(([a, k, cx, cy, i, kind]) => ({ label: a, kind: kind || 'adresa', k, n: norm(a), go: () => { goTo(cx, cy, 2); loadChunk(k).then((c) => c && showBuilding(c.buildings[i])); } }));
+    for (const r of adresy) index.push(r);
     if ($('q').value) $('q').dispatchEvent(new Event('input'));
   }).catch(() => { addrLoad = null; }));
   $('q').addEventListener('focus', loadAddr);

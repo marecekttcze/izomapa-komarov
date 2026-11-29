@@ -4,7 +4,17 @@
   addEventListener('pointerdown', () => document.documentElement.classList.add('ukazatel'), { capture: true, passive: true });
   addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.classList.remove('ukazatel'); }, { capture: true });
 
-  const [TILES, OV] = await Promise.all([fetch('tiles.json', { cache: 'no-store' }).then((r) => r.json()), fetch('overlay.json', { cache: 'no-store' }).then((r) => r.json())]);
+  const getJson = (u) => fetch(u, {cache: 'no-store'}).then((r) => { if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); });
+  const [TILES, OV] = await Promise.all([getJson('tiles.json'), getJson('overlay.json')]).catch((e) => {
+    console.error(e);                                      // výpadek sítě nebo serveru: místo věčného „Načítám mapu…“ říct, co dělat
+    const l = document.getElementById('loading'), b = document.createElement('button');
+    b.className = 'px-btn'; b.type = 'button'; b.textContent = 'Zkusit znovu'; b.addEventListener('click', () => location.reload());
+    const t = document.createElement('p'); t.textContent = 'Mapu se nepodařilo načíst. Zkontrolujte připojení k internetu a zkuste to znovu.';
+    t.style.cssText = 'max-width: 32ch; margin: 0; text-align: center';
+    l.replaceChildren(t, b); l.style.cssText = 'pointer-events: auto; align-content: center; gap: 16px; padding: 16px';
+    return [];
+  });
+  if (!TILES) return;
   if (TILES.label) {
     const release = document.createElement('small'); release.textContent = TILES.label;
     release.style.cssText = 'display:block;margin-top:6px;color:#b8cf8b';

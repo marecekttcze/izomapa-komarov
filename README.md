@@ -112,12 +112,12 @@ nestahují).
 | mosty a lávky ve 3D s pozvolnými nájezdy, krátké podjezdy | skrytí zdvojených budov z dat (`"skryt_budovy"`) |
 | 4 roční období, noc, déšť, sníh, mlha | sousední mapy: cedule s odkazem na hraně mapy (`"sousedi"`) |
 | auta s přednostmi na kruhových objezdech, MHD podle jízdních řádů (GTFS) | |
-| chodci (v dešti s deštníky), cyklisti, lyžaři, dětská hřiště | |
+| chodci (v dešti s deštníky), cyklisti, lyžaři, dětská hřiště, tenisové kurty s čarami, pláže | |
 | klikací budovy s adresou, hledání, názvy částí obce a ulic | |
 | | semafory a železniční přejezdy (`nastroje/semafory.py`, `nastroje/prejezdy.py`) |
 | | skutečná letadla a živé sypače ŘSD (jen na Cloudflare, `"letadla"`, `"pluhy"`) |
 | | vánoční výzdoba: strom, kluziště, stánky, zapnutá podle data (`assets/vanoce.json`, `./vanoce.sh`) |
-| | doplňky: hra Najdeš to?, letiště s provozem malých letadel (`doplnky/`) |
+| | doplňky: hra Najdeš to?, letiště s provozem malých letadel, lodě, kajaky a koupání na jezeře, lidé na plážích, traktory a kombajny na polích, v zimě bruslaři, lední jachty a snowkiting (`doplnky/`, ilustrační provoz) |
 | | hlášení nepřesností od lidí s administrací (volitelný server, `hlaseni/`) |
 
 **Mosty a lávky** jsou skutečné 3D mostovky: nad silnicí nebo tratí mají podjezdnou výšku a nájezdy na ně vedou
@@ -254,7 +254,8 @@ přepíše pro jiný hosting.
 3. `npx wrangler d1 migrations apply izomapa-hlaseni --remote`
 4. `npx wrangler secret put ADMIN_PASSWORD` (heslo do administrace) a `npx wrangler deploy`.
 
-Ukládá se jen text hlášení, místo na mapě a otisk (hash) IP adresy kvůli limitu 3 hlášení za hodinu, ne IP samotná.
+Ukládá se jen text hlášení, místo na mapě a otisk (hash) IP adresy kvůli limitu 3 hlášení za hodinu, ne IP samotná
+(IPv6 po celých /64; otisk pro limit starší než hodina se smaže při dalším přijatém hlášení, zůstává jen denní otisk proti dvojímu nahlášení).
 Bez `"hlaseni": true` se tlačítko nezobrazí a web zůstane čistě statický.
 
 **Před ostrým provozem nastavte ještě `SALT`:** `npx wrangler secret put SALT` (libovolný dlouhý náhodný řetězec).

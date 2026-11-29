@@ -1,5 +1,14 @@
 # Izomapa Komárova – přehled změn
 
+## 29. 11. 2026 – spolehlivější start mapy, hledání a MHD
+
+- Převzata původní izomapa [8c2851e](https://github.com/adamklatovsky/izomapa/commit/8c2851ee9d987dfb5ceb33ef33679c9bc159c13e). Pokud nedorazí základní mapová data, místo nekonečného načítání se ukáže vysvětlení a tlačítko „Zkusit znovu“. Hledání adres i jízdní řády mohou po výpadku stáhnout data znovu. Po načtení adres se doplní výsledky pro rozepsaný dotaz.
+- Noční spoje před půlnocí a po ní se vybírají podle platnosti jízdního řádu pro den odjezdu. Výjimka při posouvání mapy nezastaví další vykreslování. Kresby stromů u cest mají verzi v adrese a velké plochy doplňků při vykreslování využívají oddělené plátno.
+- Veřejné rozhraní sypačů si krátce pamatuje i výpadek zdroje ŘSD, aby další dotaz nemusel čekat na nový pokus. Původní izomapa přidala podobné chování ke svému rozhraní letadel. Komárov dál používá vlastní rozhraní s časem poslední polohy letadla.
+- Do zdrojů přibyly nástroje pro měření tvaru střech, stromy z ortofota, skály, tenisová hřiště a závory. Nové doplňky pro kempy, turistické trasy, lodě, pole a vláček jsou ve zdrojích. Vydání využívá ověřené podklady Komárova a tyto doplňky neaktivuje. Ruční půdorysy, tvary střech a nasměrování hřebenů mají před laserovým odhadem přednost.
+- Porovnány obě zdrojové scény, všech 1 020 dlaždic, ruční modely, popisky, tematické vrstvy, vánoční podklady a data IDS JMK. Ověřeny také sníh na zemi, mobilní celá obrazovka, karta radnice a výběr či sdílení míst.
+- Prošlo 120 testů Pythonu a devět sad JavaScriptu. Pět volitelných testů přeskočilo podmínky závislé na Unixu, PHP nebo zvláštních vstupních datech ukázkového města. Prohlížečové zkoušky potvrdily nápravu po simulovaném výpadku, jízdní řády, místní vrstvy a dosavadní chování mapy.
+
 ## 28. 11. 2026 – plynulejší vykreslování a spolehlivější načítání
 
 - Převzata původní izomapa [469884e](https://github.com/adamklatovsky/izomapa/commit/469884ef627ff97102ae3eb338cc20324953e1c1). Při animaci vozidel a chodců se stromy a mostovky vyhledávají podle číselných klíčů. Trasy sypačů se promítnou do mapy při načtení a v dalších snímcích se používají hotové souřadnice.
