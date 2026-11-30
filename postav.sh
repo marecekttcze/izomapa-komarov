@@ -13,7 +13,7 @@ if [ "$1" != render ]; then
   if [ ! -f assets/dmp_vysky.json ]; then
     python dmp_fetch.py
     python dmp_vysky.py
-  fi                                                        # výšky budov z laseru ČÚZK
+  fi                                                        # výšky budov ČÚZK: povrch DMP OK minus terén DMR 5G
   [ -f build/les_maska.png ] || python nastroje/les.py                                     # les podle ortofota
   [ -f assets/zabaged.json ] || { python nastroje/zabaged.py && python nastroje/pole.py && python nastroje/pole_cesty.py; } # pole a louky, pole podle cest a ortofota
   [ -f assets/hriste.json ] || python nastroje/hriste.py || true                          # dětská a workoutová hřiště z OSM

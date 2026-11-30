@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 30. 11. 2026 – nové podklady pro měření výšek a střech
+
+- Převzata původní izomapa [62e768b](https://github.com/adamklatovsky/izomapa/commit/62e768b3db0ecea0d2aa2cf45f4d536b57ce83b2). Nástroje pro nové měření kombinují model povrchu DMP OK odvozený z leteckých snímků s modelem terénu DMR 5G. Starší laser DMP 1G slouží jako doplněk, například při kontrole staveb pod korunami stromů. [Technická zpráva ČÚZK](https://geoportal.cuzk.gov.cz/Dokumenty/TECHNICKA_ZPRAVA_K_DMP_OK.pdf)
+- Měřicí nástroje umí vyrovnat rozdíl mezi povrchem a terénem podle silnic a použít rastr k odvození tvarů střech. Stahování na Windows rozbaluje listy do dočasné složky a ukládá hotový rastr až s jeho georeferenčním souborem. Zachováno místní omezení počtu paralelních úloh a kompatibilita s uloženými tabulkami.
+- Vydání používá dosavadní ověřené podklady Komárova. Nový výškopis se použije až při samostatném přeměření a kontrole vybraných budov. Ruční půdorysy, výšky a tvary střech mají v přípravě přednost.
+- Porovnány obě scény, všech 1 020 dlaždic, ruční podklady, popisky, tematické vrstvy a vstupy IDS JMK. Prošlo 130 testů Pythonu a devět sad JavaScriptu. Osm testů podmíněných Unixem, PHP nebo daty ukázkového města bylo přeskočeno. V prohlížeči prošly místní karty a vrstvy, sníh na zemi, sdílení, mobilní ovládání a doprava.
+
 ## 29. 11. 2026 – spolehlivější start mapy, hledání a MHD
 
 - Převzata původní izomapa [8c2851e](https://github.com/adamklatovsky/izomapa/commit/8c2851ee9d987dfb5ceb33ef33679c9bc159c13e). Pokud nedorazí základní mapová data, místo nekonečného načítání se ukáže vysvětlení a tlačítko „Zkusit znovu“. Hledání adres i jízdní řády mohou po výpadku stáhnout data znovu. Po načtení adres se doplní výsledky pro rozepsaný dotaz.
