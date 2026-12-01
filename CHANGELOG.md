@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 1. 12. 2026 – přednost ručních výšek a přehled památek
+
+- Převzata původní izomapa [a9c2ec7](https://github.com/adamklatovsky/izomapa/commit/a9c2ec757f19dd930a6ddf8aa40b330aa2fc63ac). Při přípravě scény má ručně zadaná výška v upřesnění budov přednost před automatickým měřením. Komín nebo stožár z OSM lze v ručních podkladech skrýt. Neplatné obrysy polí se před spojením opravují.
+- Místní karta budovy odkazuje na nový přehled památek, který spravuje modely, frontu a snímky před a po úpravě. Fronta se spouští ručně. Na Windows přehled zvládne nedostupný nebo nespustitelný příkaz modeláře a zůstane funkční. Ovládání fronty bylo ověřeno na testovacích datech.
+- Ve zdrojích jsou volitelné doplňky pro větrné elektrárny a ilustrační zobrazení dopravních nehod, souhrnná statistika a aktualizace nástroje pro hlášení. Nasazení Komárova používá dosavadní konfiguraci bez těchto doplňků a bez sběru statistiky.
+- Vydání používá obě dosavadní ověřené scény a všech 1 020 dlaždic. Porovnány byly i ruční modely, střešní obrysy, mosty, popisky, tematické vrstvy a vstupy IDS JMK. Zůstaly zachované zdroje příběhů a sdílení míst.
+- Prošlo 139 testů Pythonu a 14 sad JavaScriptu. Osm volitelných testů závislých na Unixu, PHP nebo datech ukázkového města bylo přeskočeno. V prohlížeči ověřeny místní odkazy u budov, vypnutá statistika, sníh na zemi, karty, vrstvy, sdílení a doprava.
+
 ## 30. 11. 2026 – nové podklady pro měření výšek a střech
 
 - Převzata původní izomapa [62e768b](https://github.com/adamklatovsky/izomapa/commit/62e768b3db0ecea0d2aa2cf45f4d536b57ce83b2). Nástroje pro nové měření kombinují model povrchu DMP OK odvozený z leteckých snímků s modelem terénu DMR 5G. Starší laser DMP 1G slouží jako doplněk, například při kontrole staveb pod korunami stromů. [Technická zpráva ČÚZK](https://geoportal.cuzk.gov.cz/Dokumenty/TECHNICKA_ZPRAVA_K_DMP_OK.pdf)
