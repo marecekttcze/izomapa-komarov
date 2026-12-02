@@ -1,5 +1,12 @@
 # Izomapa Komárova – přehled změn
 
+## 2. 12. 2026 – sníh podle počasí v Komárově
+
+- Panel Počasí, vítr a tříhodinový výhled srážek používají referenční bod přímo v Komárově (49,1754° s. š., 16,6230° v. d.). Při kontrole [Open-Meteo](https://open-meteo.com/en/docs) hlásilo pro dřívější technický střed mapy 0 cm a pro Komárov 1 cm. Odkaz na podrobnosti a stránka Data uvádějí stejnou polohu.
+- Volba „Podle skutečného počasí“ použije zimní dlaždice obou čtverců i v okamžiku, kdy už nesněží. Mapa zobrazuje modelové údaje pro referenční bod. Ruční výběr období a sdílení nastaveného pohledu fungují dál.
+- Převzata původní izomapa [0a7db95](https://github.com/adamklatovsky/izomapa/commit/0a7db9525a79c2742c52757bcbbb86504abc830a). Obsahuje přípravu štěrkového lože, pražců a kolejnic železnice, modely fotbalových branek a tenisových sítí, filtrování stromů na loukách podle výškopisu a volitelný doplněk s hráči. Tyto prvky vyžadují zvláštní přípravu místních podkladů a překreslení dlaždic nebo zapnutí doplňku.
+- Shodné jsou obě zdrojové scény, všech 1 020 dlaždic i ruční modely, mosty, střechy, místní popisky, vrstvy a vstupy IDS JMK. Prošlo 143 testů Pythonu a 15 sad JavaScriptu. Osm volitelných testů závislých na Unixu, PHP nebo datech ukázkového města bylo přeskočeno. Kontrola počasí pokryla rozdíl mezi sousedními body modelu, sníh bez sněžení, odtání a ruční volby na počítači i mobilu.
+
 ## 1. 12. 2026 – přednost ručních výšek a přehled památek
 
 - Převzata původní izomapa [a9c2ec7](https://github.com/adamklatovsky/izomapa/commit/a9c2ec757f19dd930a6ddf8aa40b330aa2fc63ac). Při přípravě scény má ručně zadaná výška v upřesnění budov přednost před automatickým měřením. Komín nebo stožár z OSM lze v ručních podkladech skrýt. Neplatné obrysy polí se před spojením opravují.

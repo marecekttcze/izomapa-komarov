@@ -12,6 +12,7 @@
   "ikona": "assets/komarov-ikona.json",
   "nahled_stred": [49.17462, 16.62212],
   "pocasi": true,
+  "pocasi_souradnice": [49.1754, 16.6230],
   "vitr": true,
   "stred": [
     16.6245,

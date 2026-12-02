@@ -59,6 +59,14 @@ class BuildHtmlTest(unittest.TestCase):
         self.assertIn('<a href="https://example.cz/pasport" target="_blank" rel="noopener">https://example.cz/pasport</a>', page)
         self.assertIn('<a href="https://example.cz/tm" target="_blank" rel="noopener">Technická mapa</a>', page)
 
+    def test_referencni_bod_pocasi(self):
+        points = (({}, 'null'), ({'pocasi_souradnice': [49.1754, 16.623]}, '[49.1754, 16.623]'))
+        for config, expected in points:
+            with self.subTest(config=config):
+                r, page = self.postav({**VZOR, 'pocasi': True, **config})
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn(f'const weatherPoint = {expected};', page)
+
     def test_zdroj_mhd(self):
         mhd = {'gtfs': 'https://example.cz/gtfs.zip', 'zdroj': 'DPMX'}
         r, page = self.postav({**VZOR, 'mhd': {**mhd, 'zdroj_url': 'https://example.cz/'}})

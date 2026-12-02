@@ -190,6 +190,8 @@ postup pro agenty v [pamatky/ZADANI_MODELARE.md](pamatky/ZADANI_MODELARE.md).
 | [Wikimedia Commons](https://commons.wikimedia.org/) (volitelné, `pamatky/`) | fotky jako podklad pro modely | různé licence: jen místní podklad, nezveřejňovat |
 | [Open-Meteo](https://open-meteo.com/) (volitelné, `"vitr": true` a `"pocasi": true` v `mesto.json`) | skutečný vítr pro kouř z komínů, skutečné počasí v mapě | CC BY 4.0, zdarma jen pro nekomerční použití; prohlížeč návštěvníka se k službě připojuje přímo |
 
+Volitelná položka `pocasi_souradnice` v `mesto.json` určuje referenční bod pro počasí a vítr jako dvojici [zeměpisná šířka, zeměpisná délka]. Ve výchozím nastavení slouží počátek souřadnic mapy.
+
 Prohlížeč má zdroje dat v patičce nápovědy, nechte je tam.
 
 **Nikdy neobkreslujte z Google Maps, Apple Maps ani Mapy.cz.** Jejich podmínky to zakazují. Prohlížet si je jako

@@ -428,7 +428,7 @@
     $('weatherToggle').hidden = false;
     const forecast = new URL($('weatherSource').href);
     forecast.search = new URLSearchParams({
-      latitude: OV.cam.lat0, longitude: OV.cam.lon0, timezone: 'Europe/Prague',
+      latitude: weatherLat, longitude: weatherLon, timezone: 'Europe/Prague',
       current: weatherUrl.searchParams.get('current'),
       minutely_15: 'precipitation',
       hourly: 'temperature_2m,precipitation_probability,wind_speed_10m,snow_depth',

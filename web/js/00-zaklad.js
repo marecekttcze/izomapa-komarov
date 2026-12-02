@@ -98,9 +98,13 @@
     }
   }
 
+  // Referenční bod počasí může ležet jinde než počátek souřadnic mapových čtverců.
+  const weatherPoint = {{POCASI_SOURADNICE}};
+  const [weatherLat, weatherLon] = Array.isArray(weatherPoint) && weatherPoint.length === 2 && weatherPoint.every(Number.isFinite)
+    ? weatherPoint : [OV.cam.lat0, OV.cam.lon0];
   const weatherUrl = new URL('https://api.open-meteo.com/v1/forecast');
   weatherUrl.search = new URLSearchParams({
-    latitude: OV.cam.lat0, longitude: OV.cam.lon0, timeformat: 'unixtime', wind_speed_unit: 'ms',
+    latitude: weatherLat, longitude: weatherLon, timeformat: 'unixtime', wind_speed_unit: 'ms',
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,weather_code',
   });
   if ({{POCASI}}) {

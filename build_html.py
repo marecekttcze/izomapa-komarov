@@ -172,6 +172,7 @@ def postav_stranku(M, html_out='site/index.html', og_cesta='og.jpg', je_obec=Fal
         'STATISTIKA': 'true' if M.get('statistika') else 'false',
         'VITR': 'true' if M.get('vitr') else 'false',
         'POCASI': 'true' if M.get('pocasi') else 'false',
+        'POCASI_SOURADNICE': json.dumps(M.get('pocasi_souradnice')),
         'LETADLA': 'true' if M.get('letadla', False) else 'false',
         'PLUHY': 'true' if M.get('pluhy', False) else 'false',
         'PLUHY_URL': json.dumps(M.get('pluhy_url') or ''),
