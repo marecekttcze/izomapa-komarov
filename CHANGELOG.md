@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 4. 12. 2026 – nástroje pro železniční mosty a volitelné doplňky
+
+- Převzata původní izomapa [df4f8d9](https://github.com/adamklatovsky/izomapa/commit/df4f8d99f28a8be4dc1361778eda2bb59e38745f). Vykreslovací nástroj umí na železničních mostovkách kreslit pražce a kolejnice stejně jako na trati v terénu. Pro nové zobrazení je potřeba překreslit příslušné dlaždice. Toto vydání používá ověřené dlaždice s místními ručními mosty.
+- Výpočet autobusových tras po silničním grafu lépe vybírá napojenou silnici směrem k zastávce mimo mapu. Testy pokrývají obousměrný průjezd i oddělené části sítě. Komárov dál používá své existující trasy z OpenStreetMap pro IDS JMK.
+- Přibyly volitelné doplňky Ptáci a Rybáři včetně podkladů pro výběr rybníků a hledání rákosí. Kempům, lodím, nehodám a turistickým trasám lze podklady načítat po čtvercích podle pohledu. V mapě Komárova se tyto doplňky aktivují až po výběru a kontrole místních podkladů.
+- Porovnáno všech 1 020 dlaždic, obě zdrojové scény, ruční modely, střechy, mosty, popisky, místní vrstvy a vstupy MHD. Z běžných souborů zveřejněné mapy se při sestavení změnily jen údaje o vydání. Prošlo 153 testů Pythonu a 15 sad JavaScriptu. Osm volitelných testů závislých na Unixu, PHP nebo datech ukázkového města bylo přeskočeno.
+- V prohlížeči ověřeny místní karty a vrstvy, dvorek, sdílení, mobilní ovládání, sníh na zemi a doprava. Samostatná zkouška potvrdila, že se 5. prosince podle pražského času zapne vánoční vrstva a fungují její podzimní i zimní dlaždice.
+
 ## 2. 12. 2026 – sníh podle počasí v Komárově
 
 - Panel Počasí, vítr a tříhodinový výhled srážek používají referenční bod přímo v Komárově (49,1754° s. š., 16,6230° v. d.). Při kontrole [Open-Meteo](https://open-meteo.com/en/docs) hlásilo pro dřívější technický střed mapy 0 cm a pro Komárov 1 cm. Odkaz na podrobnosti a stránka Data uvádějí stejnou polohu.
