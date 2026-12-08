@@ -1,5 +1,13 @@
 # Izomapa Komárova – přehled změn
 
+## 8. 12. 2026 – načítání doplňků, Rallye a rozcestníky KČT
+
+- Převzata původní izomapa [5eec31a](https://github.com/adamklatovsky/izomapa/commit/5eec31ab479f648c23607750efd56e372e275c3e). Volitelné doplňky mohou začít stahovat skripty až po kliknutí, při přiblížení, v určeném období nebo při otevření odkazu. Nadále lze zvolit načtení hned při otevření mapy.
+- Ve zdrojích přibyl doplněk Rallye se sdílením virtuálních tratí, jízdou proti záznamu soupeře a vlivem povrchu i počasí na přilnavost. Doplněk Turistické trasy umí zobrazit rozcestníky KČT a kontroluje jejich zakrytí jednou za dvě sekundy. Komárov může obě možnosti využít po konfiguraci a ověření místních podkladů.
+- Vykreslování vozidel rozlišuje, zda výhled zakrývá strom, budova nebo mostovka. Automatické počasí pro Komárov, vánoční výzdoba, sdílení a místní mapové vrstvy prošly kontrolami.
+- Shodné jsou obě zdrojové scény, všech 1 020 dlaždic, ruční mosty a modely, popisky, místní vrstvy i vstupy MHD. V prohlížeči prošly místní karty, dvorek, doprava, počasí a mobilní sdílení. Ověřovací doplněk se načetl jednou po kliknutí.
+- Prošlo 156 testů Pythonu a 16 sad JavaScriptu včetně testů Rallye. Osm volitelných testů závislých na Unixu, PHP nebo datech ukázkového města bylo přeskočeno. Dříve blokované testy stahování mapových podkladů se podařilo dokončit v běžném testovacím prostředí.
+
 ## 4. 12. 2026 – nástroje pro železniční mosty a volitelné doplňky
 
 - Převzata původní izomapa [df4f8d9](https://github.com/adamklatovsky/izomapa/commit/df4f8d99f28a8be4dc1361778eda2bb59e38745f). Vykreslovací nástroj umí na železničních mostovkách kreslit pražce a kolejnice stejně jako na trati v terénu. Pro nové zobrazení je potřeba překreslit příslušné dlaždice. Toto vydání používá ověřené dlaždice s místními ručními mosty.
