@@ -21,6 +21,7 @@
     </div>
     <div class="head-btns">
       <button class="px-btn help-btn" id="help" type="button" aria-label="Nápověda a o projektu" title="Nápověda a o projektu">?</button>
+      <button class="px-btn review-entry" id="reviewOpen" type="button" aria-haspopup="dialog" aria-controls="reviewDlg" hidden>Připomínky</button>
       <button class="px-btn menu-btn" id="menu" type="button" aria-controls="panel" aria-expanded="false">Menu</button>
     </div>
   </div>
@@ -91,6 +92,7 @@
       <button class="px-btn" type="button" data-w="snow">Sníh</button>
       <button class="px-btn" type="button" data-w="fog">Mlha</button>
     </div>
+    <p class="sub weather-help" id="weatherHelp">Tato tlačítka mění jen vzhled mapy. Aktuální počasí můžete zapnout samostatně.</p>
     <label class="realtime" id="realWeatherRow" hidden><input type="checkbox" id="realWeather"> Podle skutečného počasí</label>
     <p class="sub" id="realSnowStatus" role="status" hidden>Zimní vzhled podle sněhu na zemi.</p>
   </div>
@@ -182,6 +184,28 @@
   <div class="pl-os" data-os="android"><h4>Android (Chrome)</h4><ol><li>Vpravo nahoře klepněte na <b>⋮</b>.</li><li>Vyberte <b>Přidat na plochu</b> nebo <b>Instalovat aplikaci</b>.</li><li>Potvrďte <b>Instalovat</b>.</li></ol></div>
   <div class="pl-os" data-os="pc"><h4>Počítač (Chrome, Edge)</h4><ol><li>V adresním řádku vpravo klikněte na ikonu <b>Instalovat</b> (monitor se šipkou).</li><li>Nebo v menu <b>⋮</b> zvolte <b>Uložit a sdílet → Instalovat stránku jako aplikaci</b>.</li></ol><p>V Safari na Macu: <b>Soubor → Přidat do Docku</b>.</p></div>
 </dialog>
+<dialog class="review-dialog" id="reviewDlg" aria-labelledby="reviewTitle">
+  <button class="px-btn close" id="reviewClose" type="button" aria-label="Zavřít poznámky">×</button>
+  <h2 id="reviewTitle">Poznámky k návrhu</h2>
+  <p class="review-local-note">Poznámky zůstávají v tomto prohlížeči. Nikam se neposílají.</p>
+  <p id="reviewStatus" class="review-status" role="status" aria-live="polite"></p>
+  <div class="review-target" id="reviewTarget" aria-live="polite">Vyberte prvek na obrazovce.</div>
+  <button class="px-btn" id="reviewPick" type="button">Vybrat prvek</button>
+  <form id="reviewForm">
+    <label class="label" for="reviewText">Poznámka</label>
+    <textarea id="reviewText" rows="3" maxlength="500" required placeholder="Co by se mělo u tohoto prvku změnit?"></textarea>
+    <button class="px-btn" id="reviewSave" type="submit" disabled>Uložit poznámku</button>
+  </form>
+  <section class="review-list-section" aria-labelledby="reviewListTitle">
+    <h3 id="reviewListTitle">Uložené poznámky</h3>
+    <p id="reviewEmpty">Zatím tu nejsou žádné poznámky.</p>
+    <ul class="review-list" id="reviewList"></ul>
+  </section>
+</dialog>
+<div class="review-pick-hint" id="reviewPickHint" role="status" aria-live="polite" hidden>
+  Klikněte na prvek, ke kterému chcete přidat poznámku.
+  <button class="px-btn" id="reviewPickCancel" type="button">Zrušit výběr</button>
+</div>
 <nav class="mbar" id="mbar" aria-label="Rychlé ovládání">
   <button class="px-btn" type="button" data-s="spring">Jaro</button>
   <button class="px-btn" type="button" data-s="summer">Léto</button>
