@@ -9,6 +9,7 @@
   const pickButton = document.getElementById('reviewPick');
   const cancelPickButton = document.getElementById('reviewPickCancel');
   const pickHint = document.getElementById('reviewPickHint');
+  const notice = document.getElementById('reviewNotice');
   const targetView = document.getElementById('reviewTarget');
   const statusView = document.getElementById('reviewStatus');
   const form = document.getElementById('reviewForm');
@@ -21,6 +22,7 @@
   let picking = false;
   let highlighted = null;
   let highlightTimer = 0;
+  let noticeTimer = 0;
 
   openButton.hidden = false;
 
@@ -112,6 +114,16 @@
     }
   }
 
+  function announce(message) {
+    statusView.textContent = message;
+    if (!dialog.open) {
+      notice.textContent = message;
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { notice.hidden = true; }, 5000);
+    }
+  }
+
   function showTarget(note) {
     let element = null;
     try { element = document.querySelector(note.selector); } catch {}
@@ -119,6 +131,7 @@
       statusView.textContent = 'Původní prvek už na této obrazovce není.';
       return;
     }
+    dialog.close();
     element.scrollIntoView({block: 'center', behavior: 'smooth'});
     if (highlighted) highlighted.classList.remove('review-highlight');
     clearTimeout(highlightTimer);
@@ -128,7 +141,7 @@
       element.classList.remove('review-highlight');
       if (highlighted === element) highlighted = null;
     }, 1800);
-    statusView.textContent = 'Zvýraznil jsem „' + note.label + '“.';
+    announce('Zvýraznil jsem „' + note.label + '“.');
   }
 
   function stopPicking(message) {
@@ -136,7 +149,7 @@
     document.documentElement.classList.remove('review-picking');
     pickHint.hidden = true;
     pickButton.setAttribute('aria-pressed', 'false');
-    if (message) statusView.textContent = message;
+    if (message) announce(message);
   }
 
   function startPicking() {
@@ -154,6 +167,12 @@
   closeButton.addEventListener('click', () => dialog.close());
   pickButton.addEventListener('click', startPicking);
   cancelPickButton.addEventListener('click', () => stopPicking('Výběr prvku byl zrušen.'));
+  document.addEventListener('keydown', event => {
+    if (picking && event.key === 'Escape') {
+      event.preventDefault();
+      stopPicking('Výběr prvku byl zrušen.');
+    }
+  }, true);
   document.addEventListener('click', event => {
     if (!picking || dialog.contains(event.target) || event.target.closest('#reviewOpen, #reviewPickHint')) return;
     const element = event.target.closest('button, a, label, summary, input, select, textarea, [role], h1, h2, h3, p, section, details, canvas') || event.target;

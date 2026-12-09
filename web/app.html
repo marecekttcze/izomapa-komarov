@@ -92,7 +92,7 @@
       <button class="px-btn" type="button" data-w="snow">Sníh</button>
       <button class="px-btn" type="button" data-w="fog">Mlha</button>
     </div>
-    <p class="sub weather-help" id="weatherHelp">Tato tlačítka mění jen vzhled mapy. Aktuální počasí můžete zapnout samostatně.</p>
+    <p class="sub weather-help" id="weatherHelp">Volba mění jen vzhled mapy, ne skutečné počasí.</p>
     <label class="realtime" id="realWeatherRow" hidden><input type="checkbox" id="realWeather"> Podle skutečného počasí</label>
     <p class="sub" id="realSnowStatus" role="status" hidden>Zimní vzhled podle sněhu na zemi.</p>
   </div>
@@ -206,6 +206,7 @@
   Klikněte na prvek, ke kterému chcete přidat poznámku.
   <button class="px-btn" id="reviewPickCancel" type="button">Zrušit výběr</button>
 </div>
+<div class="review-notice" id="reviewNotice" role="status" aria-live="polite" hidden></div>
 <nav class="mbar" id="mbar" aria-label="Rychlé ovládání">
   <button class="px-btn" type="button" data-s="spring">Jaro</button>
   <button class="px-btn" type="button" data-s="summer">Léto</button>
