@@ -12,12 +12,15 @@
   const notice = document.getElementById('reviewNotice');
   const targetView = document.getElementById('reviewTarget');
   const statusView = document.getElementById('reviewStatus');
+  const versionView = document.getElementById('reviewVersion');
   const form = document.getElementById('reviewForm');
   const textInput = document.getElementById('reviewText');
   const saveButton = document.getElementById('reviewSave');
   const list = document.getElementById('reviewList');
   const empty = document.getElementById('reviewEmpty');
-  const storageKey = 'komarov-ui-review-notes-v1';
+  const reviewVersion = (new URLSearchParams(location.search).get('reviewVersion') || '').trim().slice(0, 40);
+  const storageKey = 'komarov-ui-review-notes-v1:' + (reviewVersion || 'unversioned');
+  versionView.textContent = reviewVersion ? 'Označená verze: ' + reviewVersion : 'Verze není označená (jednorevizní pilot).';
   let selected = null;
   let picking = false;
   let highlighted = null;

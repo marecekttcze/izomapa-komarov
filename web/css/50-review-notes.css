@@ -12,7 +12,8 @@ dialog.review-dialog h2, dialog.review-dialog h3 { margin: 0 38px 8px 0; font-fa
 dialog.review-dialog h3 { color: var(--grass); font-size: 1rem; }
 dialog.review-dialog p { margin: 4px 0 8px; }
 dialog.review-dialog .close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; }
-.review-local-note, .review-note-state { color: var(--muted); font-size: .86rem; }
+.review-local-note, .review-note-state, .review-version { color: var(--muted); font-size: .86rem; }
+.review-version { font-family: var(--display); }
 .review-status { min-height: 1.4em; color: var(--lamp); }
 .review-target { margin: 8px 0; padding: 8px 10px; overflow-wrap: anywhere; border: 1px solid var(--edge); background: var(--panel-2); }
 #reviewPick { min-height: 44px; margin-bottom: 12px; }
