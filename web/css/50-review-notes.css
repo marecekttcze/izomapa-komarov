@@ -1,6 +1,7 @@
 .review-entry { min-height: 36px; padding-inline: 8px; white-space: nowrap; }
 .review-entry[hidden] { display: none !important; }
-.weather-help { margin: 6px 0 0; }
+.weather-help { display: none; margin: 6px 0 0; }
+#realWeatherRow:not([hidden]) + .weather-help { display: block; }
 dialog.review-dialog {
   box-sizing: border-box; position: fixed; width: min(620px, calc(100vw - 32px)); max-width: 620px;
   max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 18px 20px;
