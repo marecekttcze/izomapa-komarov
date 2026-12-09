@@ -1,4 +1,4 @@
-// Review-only poznámky k UI prvkům. Bez účtu, přenosu dat a síťových požadavků.
+// Review-only poznámky k UI prvkům. Bez účtu ani automatických síťových přenosů.
 (() => {
   const enabled = new URLSearchParams(location.search).get('review') === '1';
   const openButton = document.getElementById('reviewOpen');
@@ -12,6 +12,10 @@
   const notice = document.getElementById('reviewNotice');
   const targetView = document.getElementById('reviewTarget');
   const statusView = document.getElementById('reviewStatus');
+  const exportButton = document.getElementById('reviewExport');
+  const importButton = document.getElementById('reviewImport');
+  const importFile = document.getElementById('reviewImportFile');
+  const transferHelp = document.getElementById('reviewTransferHelp');
   const versionView = document.getElementById('reviewVersion');
   const form = document.getElementById('reviewForm');
   const textInput = document.getElementById('reviewText');
@@ -20,6 +24,9 @@
   const empty = document.getElementById('reviewEmpty');
   const reviewVersion = (new URLSearchParams(location.search).get('reviewVersion') || '').trim().slice(0, 40);
   const storageKey = 'komarov-ui-review-notes-v1:' + (reviewVersion || 'unversioned');
+  const bundleKind = 'izomapa-ui-review-notes';
+  const maxBundleBytes = 1_000_000;
+  const maxNotes = 500;
   versionView.textContent = reviewVersion ? 'Označená verze: ' + reviewVersion : 'Verze není označená (jednorevizní pilot).';
   let selected = null;
   let picking = false;
@@ -28,6 +35,11 @@
   let noticeTimer = 0;
 
   openButton.hidden = false;
+  exportButton.disabled = !reviewVersion;
+  importButton.disabled = !reviewVersion;
+  transferHelp.textContent = reviewVersion
+    ? 'Soubor obsahuje připomínky pro označení ' + reviewVersion + '. Předávejte ho pouze přes soukromý kanál.'
+    : 'Přenos zapnete přidáním ?reviewVersion=<SHA> do adresy. Bez štítku nelze bezpečně ověřit stejnou revizi.';
 
   function readNotes() {
     try {
@@ -36,7 +48,11 @@
         note && typeof note.id === 'string' && typeof note.selector === 'string' &&
         typeof note.label === 'string' && typeof note.text === 'string' &&
         typeof note.resolved === 'boolean'
-      ) : [];
+      ).map(note => ({
+        id: note.id, selector: note.selector, label: note.label, text: note.text,
+        resolved: note.resolved,
+        revision: Number.isSafeInteger(note.revision) && note.revision > 0 ? note.revision : 1
+      })) : [];
     } catch {
       statusView.textContent = 'Tento prohlížeč nedovolil načíst místní poznámky.';
       return [];
@@ -45,9 +61,9 @@
 
   let notes = readNotes();
 
-  function saveNotes() {
+  function saveNotes(candidate = notes) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(notes));
+      localStorage.setItem(storageKey, JSON.stringify(candidate));
       return true;
     } catch {
       statusView.textContent = 'Poznámku se nepodařilo uložit v tomto prohlížeči.';
@@ -78,6 +94,15 @@
     return label.slice(0, 100);
   }
 
+  function findTarget(note) {
+    try { return document.querySelector(note.selector); } catch { return null; }
+  }
+
+  function sameNoteContent(a, b) {
+    return a.selector === b.selector && a.label === b.label &&
+      a.text === b.text && a.resolved === b.resolved;
+  }
+
   function render() {
     list.replaceChildren();
     empty.hidden = notes.length > 0;
@@ -90,8 +115,8 @@
       const body = document.createElement('p');
       body.textContent = note.text;
       const state = document.createElement('span');
-      state.className = 'review-note-state';
-      state.textContent = note.resolved ? 'Vyřešeno' : 'Otevřeno';
+      state.className = 'review-note-state' + (findTarget(note) ? '' : ' is-missing');
+      state.textContent = (note.resolved ? 'Vyřešeno' : 'Otevřeno') + ' · ' + (findTarget(note) ? 'Prvek nalezen' : 'Kotva chybí');
       const actions = document.createElement('div');
       actions.className = 'review-note-actions';
       const show = document.createElement('button');
@@ -105,10 +130,15 @@
       resolve.textContent = note.resolved ? 'Znovu otevřít' : 'Vyřešit';
       resolve.setAttribute('aria-pressed', String(note.resolved));
       resolve.addEventListener('click', () => {
-        note.resolved = !note.resolved;
+        const previous = note.resolved;
+        note.resolved = !previous;
+        note.revision = (note.revision || 1) + 1;
         if (saveNotes()) {
           statusView.textContent = note.resolved ? 'Poznámka je vyřešená.' : 'Poznámka je znovu otevřená.';
           render();
+        } else {
+          note.resolved = previous;
+          note.revision -= 1;
         }
       });
       actions.append(show, resolve);
@@ -128,10 +158,9 @@
   }
 
   function showTarget(note) {
-    let element = null;
-    try { element = document.querySelector(note.selector); } catch {}
+    const element = findTarget(note);
     if (!element) {
-      statusView.textContent = 'Původní prvek už na této obrazovce není.';
+      statusView.textContent = 'Původní prvek už na této obrazovce není. Kotva chybí; poznámku ponechávám.';
       return;
     }
     dialog.close();
@@ -201,7 +230,8 @@
       selector: selected.selector,
       label: selected.label,
       text: text.slice(0, 500),
-      resolved: false
+      resolved: false,
+      revision: 1
     };
     notes.unshift(note);
     if (!saveNotes()) {
@@ -214,6 +244,105 @@
     textInput.value = '';
     saveButton.disabled = true;
     render();
+  });
+
+  exportButton.addEventListener('click', () => {
+    if (!reviewVersion) return;
+    const bundle = {
+      kind: bundleKind,
+      schemaVersion: 1,
+      reviewVersion,
+      exportedAt: new Date().toISOString(),
+      notes: notes.map(note => ({
+        id: note.id, selector: note.selector, label: note.label, text: note.text,
+        resolved: note.resolved, revision: note.revision || 1
+      }))
+    };
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeVersion = reviewVersion.replace(/[^a-zA-Z0-9._-]/g, '-');
+    link.href = url;
+    link.download = 'izomapa-review-' + safeVersion + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    announce('Export připraven: ' + notes.length + ' poznámek pro revizi ' + reviewVersion + '.');
+  });
+
+  function validateBundle(bundle) {
+    if (!reviewVersion) throw Error('Nejdřív označte revizi přes reviewVersion.');
+    if (!bundle || bundle.kind !== bundleKind || bundle.schemaVersion !== 1) {
+      throw Error('Soubor nemá podporovaný formát poznámek.');
+    }
+    if (bundle.reviewVersion !== reviewVersion) {
+      throw Error('Soubor patří jiné revizi. Nic nebylo změněno.');
+    }
+    if (!Array.isArray(bundle.notes) || bundle.notes.length > maxNotes) {
+      throw Error('Počet poznámek v souboru překračuje limit.');
+    }
+    const ids = new Set();
+    return bundle.notes.map(note => {
+      if (!note || typeof note.id !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(note.id) ||
+          typeof note.selector !== 'string' || note.selector.length > 1000 ||
+          typeof note.label !== 'string' || note.label.length > 100 ||
+          typeof note.text !== 'string' || !note.text.trim() || note.text.length > 500 ||
+          typeof note.resolved !== 'boolean' || !Number.isSafeInteger(note.revision) ||
+          note.revision < 1 || note.revision > 1000000) {
+        throw Error('Soubor obsahuje neplatný záznam.');
+      }
+      if (ids.has(note.id)) throw Error('Soubor obsahuje duplicitní ID. Nic nebylo změněno.');
+      ids.add(note.id);
+      return {
+        id: note.id, selector: note.selector, label: note.label,
+        text: note.text, resolved: note.resolved, revision: note.revision
+      };
+    });
+  }
+
+  async function importBundleFile(file) {
+    if (!file) return;
+    try {
+      if (file.size > maxBundleBytes) throw Error('Soubor je větší než 1 MB.');
+      const imported = validateBundle(JSON.parse(await file.text()));
+      const next = notes.map(note => ({...note}));
+      let added = 0, updated = 0, skipped = 0, conflicts = 0;
+      for (const incoming of imported) {
+        const index = next.findIndex(note => note.id === incoming.id);
+        if (index < 0) {
+          next.push(incoming);
+          added += 1;
+          continue;
+        }
+        const current = next[index];
+        if (incoming.revision > current.revision) {
+          next[index] = incoming;
+          updated += 1;
+        } else if (incoming.revision < current.revision || sameNoteContent(incoming, current)) {
+          skipped += 1;
+        } else {
+          conflicts += 1;
+        }
+      }
+      if (added || updated) {
+        if (!saveNotes(next)) return;
+        notes = next;
+      }
+      render();
+      announce('Import hotov: ' + added + ' nových, ' + updated + ' aktualizovaných, ' +
+        skipped + ' duplicitních nebo starších. ' +
+        (conflicts ? conflicts + ' kolizí stejné revize zůstalo beze změny.' : ''));
+    } catch (error) {
+      announce('Import odmítnut: ' + (error && error.message ? error.message : 'neplatný soubor'));
+    }
+  }
+
+  importButton.addEventListener('click', () => {
+    if (reviewVersion) importFile.click();
+  });
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files && importFile.files[0];
+    importFile.value = '';
+    await importBundleFile(file);
   });
 
   render();

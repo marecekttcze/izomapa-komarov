@@ -1,11 +1,21 @@
-# Místní pilot poznámek k rozhraní
+# Pilot poznámek k rozhraní Izomapy
 
-Změna se skládá s webem v `web/sestav.py` a hotová HTML stránka vzniká v `build_html.py`. Použij ji v existujícím checkoutu se sestavenými mapovými podklady:
+Lokální review pomůcka se zapíná parametrem `?review=1`. Otevře panel, dovolí vybrat prvek a uložit poznámku v prohlížeči. Pomůcka nepřenáší data automaticky, nepoužívá účet ani síť.
 
-1. V kořeni repozitáře spusť `python build_html.py`. Tím se z aktuálních šablon vytvoří `site/index.html` bez přerenderování dlaždic.
-2. Spusť `npm run nahled` a otevři `http://localhost:8000/index.html?review=1`. Bez parametru `?review=1` zůstává vstup do revizního režimu skrytý.
-3. Zvol **Připomínky → Vybrat prvek**, klikni na ovládací prvek a ulož poznámku. Otevři dialog znovu, poznámku můžeš vyřešit nebo znovu otevřít. Při výběru ji zruší **Escape** nebo tlačítko **Zrušit výběr**.
+## Spuštění na skutečné lokální sestavě
 
-Pro oddělení revizí můžeš přidat nepovinné `reviewVersion`. V kořeni Gitu spusť `git rev-parse --short HEAD` a jeho výstup připoj k místní adrese, například `http://localhost:8000/index.html?review=1&reviewVersion=9a099e8`. Poznámky s různými hodnotami se ukládají do oddělených místních seznamů na stejném originu. Bez tohoto parametru funguje jednorevizní pilot. Aplikace sama neověřuje, zda označení odpovídá zdrojům ani živému nasazení.
+V úplném checkoutu otevřeném v Git Bash spusťte `sh ./setup.sh` (Python 3.9+, Node 18+; skript vytvoří `.venv`, nainstaluje uvedené Python/Node balíčky a Playwright Chromium). Pak `sh ./postav.sh` provede běžnou úplnou stavbu z `mesto.json` a potřebných dat; u již připravených dat lze `sh ./postav.sh render` použít jen pro scény, vykreslení a web. Pro dokončení jsou nutné také vstupy a meziprodukty města, včetně `assets/`, `data_all/`, `build/` a dlaždic; úplná stavba část dat stahuje z externích zdrojů. Poté spusťte `npm run nahled` a otevřete lokální adresu s `?review=1&reviewVersion=$(git rev-parse --short HEAD)`. Samostatné `python build_html.py` pouze sestaví stránku z již existujících vstupů a není náhradou za chybějící mapová data. Štítek revize jen odděluje lokální sady poznámek; automaticky neověřuje shodu s produkcí.
 
-Poznámky se ukládají jen do localStorage tohoto prohlížeče a původu; neposílají se do služby. Nejsou sdílené s účtem ani synchronizované mezi zařízeními.
+Pro reprodukovatelnou kontrolu přenosu spusťte `node tests/ui-review-transfer-smoke.cjs` (Node 20+ a lokální Chrome; nastavte `CHROME_BIN` a `SD_ISOLATED_CHROME=1` v izolovaném prostředí). Test používá skutečný HTML dialog a JS této větve na malé lokální testovací scéně, ale nestahuje ani nesestavuje mapové dlaždice.
+
+## Přenos mezi profily
+
+1. V obou profilech otevřete stejnou obrazovku s `?review=1&reviewVersion=<zkrácený git SHA>`. Použijte stejnou hodnotu revize.
+2. V prvním profilu otevřete poznámky a zvolte **Exportovat soubor**.
+3. Předejte stažený JSON příjemci přes soukromý kanál.
+4. Ve druhém profilu zvolte **Importovat soubor**. Import se odmítne, pokud štítek revize nesouhlasí nebo je soubor neplatný.
+5. Po vyřešení poznámky proveďte nový export a vraťte soubor původnímu profilu; ten importem obdrží novější stav.
+
+Každá změna stavu poznámky zvýší její revizi. Opakovaný import stejné revize je bezpečný. Starší záznamy se přes novější nepřepíšou; shodné číslo revize s odlišným obsahem se zachová jako lokální kolize a oznámí se. Poznámky ke zmizelým kotvám zůstávají v seznamu jako **Kotva chybí**. Chybný nebo nesprávně označený soubor nic nemění.
+
+Bez `reviewVersion` funguje místní jednorevizní pilot, ale export/import je vypnutý. Soubor může obsahovat interní poznámky; předávejte ho pouze přes soukromý kanál. Neimportujte neověřené soubory.

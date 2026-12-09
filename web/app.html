@@ -187,8 +187,16 @@
 <dialog class="review-dialog" id="reviewDlg" aria-labelledby="reviewTitle">
   <button class="px-btn close" id="reviewClose" type="button" aria-label="Zavřít poznámky">×</button>
   <h2 id="reviewTitle">Poznámky k návrhu</h2>
-  <p class="review-local-note">Poznámky zůstávají v tomto prohlížeči. Nikam se neposílají.</p>
+  <p class="review-local-note">Poznámky se ukládají v tomto prohlížeči. Přenos mezi lidmi vyžaduje ruční export a předání souboru.</p>
   <p class="review-version" id="reviewVersion"></p>
+  <section class="review-transfer" aria-label="Přenos poznámek">
+    <p id="reviewTransferHelp" class="review-transfer-help"></p>
+    <div class="review-transfer-actions">
+      <button class="px-btn" id="reviewExport" type="button" disabled>Exportovat soubor</button>
+      <button class="px-btn" id="reviewImport" type="button" disabled>Importovat soubor</button>
+      <input id="reviewImportFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
   <p id="reviewStatus" class="review-status" role="status" aria-live="polite"></p>
   <div class="review-target" id="reviewTarget" aria-live="polite">Vyberte prvek na obrazovce.</div>
   <button class="px-btn" id="reviewPick" type="button">Vybrat prvek</button>

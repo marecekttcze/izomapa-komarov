@@ -43,3 +43,10 @@ html.review-picking, html.review-picking * { cursor: crosshair !important; }
 }
 .review-notice { position: fixed; z-index: 19; top: max(12px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); padding: 10px 14px; color: var(--ink); background: var(--panel); border: 2px solid var(--grass); box-shadow: 4px 4px 0 rgba(0,0,0,.35); text-align: center; }
 .review-notice[hidden] { display: none !important; }
+
+.review-transfer { margin: 8px 0 12px; padding: 10px; border: 1px solid var(--edge); background: var(--panel-2); }
+.review-transfer-help { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.review-transfer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-transfer-actions button { min-height: 44px; }
+.review-transfer-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.review-note-state.is-missing { color: var(--lamp); font-weight: 600; }
